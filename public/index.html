@@ -58,10 +58,32 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
 .sub{margin:8px 0 0;font-size:14px;font-weight:500;color:var(--muted)}
 
 /* boost banner + notes */
-.banner{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 14px;border-radius:14px;
+.banner{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 0 11px 14px;border-radius:14px;overflow:hidden;
   background:var(--brown);color:var(--cream);font-weight:600;font-size:13px;line-height:1.35}
 .banner b{color:var(--gold)}
-.banner .ic{font-size:18px}
+.banner .ic{flex:none;font-size:18px;position:relative;z-index:1}
+/* running text: two identical groups slide left by one group width, so the loop has no seam */
+.marq{flex:1;min-width:0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent);
+          mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 28px),transparent)}
+.marq-t{display:flex;width:max-content;white-space:nowrap;animation:marq var(--dur,30s) linear infinite;will-change:transform}
+.marq-g{display:flex;flex:none}
+.marq-i{padding-right:34px}
+.marq-i::after{content:"✦";color:var(--gold);margin-left:34px;font-size:11px;vertical-align:1px}
+.banner:hover .marq-t{animation-play-state:paused}
+@keyframes marq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (min-width:960px){.banner{font-size:14px;padding-top:13px;padding-bottom:13px}}
+/* no motion wanted: show the messages as plain wrapped lines */
+@media (prefers-reduced-motion:reduce){
+  .marq{-webkit-mask-image:none;mask-image:none;padding-right:14px}
+  .marq-t{animation:none;width:auto;white-space:normal;display:block}
+  .marq-g+.marq-g{display:none}
+  .marq-g{display:block}
+  .marq-i{display:block;padding:0}
+  .marq-i::after{display:none}
+  .banner{align-items:flex-start}
+  .marq-i+.marq-i{margin-top:4px}
+}
 .note{margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--gold-soft);font-size:12.5px;font-weight:600}
 .diag{margin-top:8px;font-size:11.5px;color:var(--muted);word-break:break-word}
 
@@ -204,7 +226,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
     <p class="kicker">Open Plan Challenge · 6–31 Des</p>
     <h1>Leaderboard Creator</h1>
     <p class="sub">Poin TikTok Shop + Shopee digabung per akun.</p>
-    <div class="banner" id="boost" hidden><span class="ic">⚡</span><span id="boost-t"></span></div>
+    <div class="banner" id="boost" role="marquee" aria-label="Info program" hidden><span class="ic" aria-hidden="true">⚡</span><div class="marq"><div class="marq-t" id="boost-t"></div></div></div>
     <div class="note" id="note" hidden></div>
     <div class="diag" id="diag" hidden></div>
     <div class="stats">

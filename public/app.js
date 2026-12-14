@@ -96,14 +96,7 @@ function render(s){
 
   // header
   if(s.sample) note('Data contoh, bukan ranking asli.');
-  var bn=boostNow();
-  if(bn){
-    var t=$('boost-t');t.textContent='';
-    t.appendChild(document.createTextNode('Momen boost '+bn.name+' ('+bn.label+'): '));
-    t.appendChild(el('b',null,'15 poin per konten'));
-    t.appendChild(document.createTextNode('. Upload sekarang!'));
-  }
-  $('boost').hidden=!bn;
+  ticker();
   var tiers=tot.tiers||{};
   $('s-creators').textContent=fmt(tot.creators!=null?tot.creators:top.length);
   $('s-contents').textContent=fmt(tot.contents);
@@ -136,6 +129,50 @@ function render(s){
 
   renderMe(top,me);
 }
+
+/* ---------- running text (boost + reminders) ---------- */
+/* Each message is [text, bold part, text]. During a boost it leads with the boost;
+   before the next boost it announces it; after the last one the bar hides. */
+function tickerItems(){
+  var k=dayFmt.format(new Date()),bn=boostNow(),next=BOOST.filter(function(b){return k<b.from;})[0];
+  if(!bn&&!next) return [];
+  var it=[];
+  if(bn) it.push(['Momen boost '+bn.name+' ('+bn.label+'): ','15 poin per konten','. Upload sekarang!']);
+  else it.push(['Momen boost berikutnya: '+next.name+' '+next.label+', ','15 poin per konten','. Siapkan kontenmu!']);
+  it.push(['Bonus views sampai ','+15 poin',' per konten (lebih dari 100rb views)']);
+  it.push(['Kumpulkan ','1.500 poin',' untuk masuk Tier 3']);
+  it.push(['Poin dicatat setiap Sabtu · ','final 2–3 Januari','']);
+  return it;
+}
+var tickKey='';
+function reducedMotion(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+function itemEl(m){
+  var s=el('span','marq-i');
+  s.appendChild(document.createTextNode(m[0]));
+  s.appendChild(el('b',null,m[1]));
+  if(m[2]) s.appendChild(document.createTextNode(m[2]));
+  return s;
+}
+function ticker(){
+  var items=tickerItems(),key=JSON.stringify(items),box=$('boost');
+  box.hidden=!items.length;
+  if(!items.length||key===tickKey) return; // unchanged: let the text keep running
+  tickKey=key;
+  var t=$('boost-t');t.textContent='';
+  var g=el('div','marq-g');
+  items.forEach(function(m){g.appendChild(itemEl(m));});
+  t.appendChild(g);
+  if(reducedMotion()) return; // no animation: the messages are shown once, as lines
+  // one group must be at least as wide as the bar, or a gap shows before the loop restarts
+  var w=box.querySelector('.marq').clientWidth,guard=0;
+  while(g.scrollWidth<w&&guard++<6) items.forEach(function(m){g.appendChild(itemEl(m));});
+  var copy=g.cloneNode(true);copy.setAttribute('aria-hidden','true');t.appendChild(copy);
+  t.style.setProperty('--dur',Math.max(12,g.scrollWidth/55)+'s'); // ~55 px per second
+}
+var tkT=0;
+window.addEventListener('resize',function(){clearTimeout(tkT);tkT=setTimeout(function(){tickKey='';ticker();},250);});
+// web fonts make the text wider: measure again once they are in
+try{document.fonts.ready.then(function(){tickKey='';ticker();});}catch(e){}
 
 /* "Cek posisi kamu": rank, points, progress to the next tier, how many contents that is */
 function renderMe(top,me){
