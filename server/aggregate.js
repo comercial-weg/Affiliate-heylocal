@@ -153,15 +153,16 @@ function aggregate(records, map) {
   return { map, stat };
 }
 
-/* Ranking: most points first; equal points share a rank (1, 2, 2, 4), ordered
-   by content count and then name so the order does not flip between polls. */
+/* Ranking: most points first, numbered 1, 2, 3, ... with no shared places.
+   Equal points are ordered by content count and then name, so the order does
+   not flip between polls. */
 function buildState(map, extra) {
   const list = Array.from(map.values()).sort((a, b) => b.v - a.v || b.t - a.t || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0));
   let points = 0, contents = 0;
   const tiers = { 1: 0, 2: 0, 3: 0 };
   list.forEach((e, i) => {
     points += e.v; contents += e.t;
-    e.r = i && list[i - 1].v === e.v ? list[i - 1].r : i + 1;
+    e.r = i + 1;
     const t = tierOf(e.v); if (t) tiers[t]++;
   });
   return Object.assign({

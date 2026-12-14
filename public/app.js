@@ -38,7 +38,7 @@ function sampleState(){
   }
   top.sort(function(x,y){return y.v-x.v||y.t-x.t;});
   var tiers={1:0,2:0,3:0},contents=0;
-  top.forEach(function(r,k){r.r=k&&top[k-1].v===r.v?top[k-1].r:k+1;contents+=r.t;var n=tierOf(r.v);if(n)tiers[n]++;});
+  top.forEach(function(r,k){r.r=k+1;contents+=r.t;var n=tierOf(r.v);if(n)tiers[n]++;});
   return {sample:true,updatedAt:null,totals:{creators:top.length,contents:contents,tiers:tiers},top:top};
 }
 

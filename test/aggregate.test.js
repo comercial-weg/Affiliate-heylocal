@@ -68,12 +68,12 @@ test('a row with an empty Status is skipped and reported by line', () => {
   assert.deepEqual(stat.skipped, [2]);
 });
 
-test('buildState ranks by points, ties share a rank, tiers follow the brief', () => {
+test('buildState ranks by points 1, 2, 3 without shared places, tiers follow the brief', () => {
   const map = new Map();
   [['a', 3000, 200], ['b', 2000, 140], ['c', 2000, 150], ['d', 1499, 100], ['e', 1500, 100]]
     .forEach(([u, v, t]) => map.set(u, { u, v, t, b: 0, tt: t, sh: 0 }));
   const s = buildState(map);
-  assert.deepEqual(s.top.map((x) => x.u + x.r), ['a1', 'c2', 'b2', 'e4', 'd5']);
+  assert.deepEqual(s.top.map((x) => x.u + x.r), ['a1', 'c2', 'b3', 'e4', 'd5']);
   assert.deepEqual(s.totals.tiers, { 1: 1, 2: 2, 3: 1 });
   assert.equal(s.totals.creators, 5);
   assert.equal(tierOf(1499), 0);
