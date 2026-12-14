@@ -141,7 +141,6 @@ function tickerItems(){
   else it.push(['Momen boost berikutnya: '+next.name+' '+next.label+', ','15 poin per konten','. Siapkan kontenmu!']);
   it.push(['Bonus views sampai ','+15 poin',' per konten (lebih dari 100rb views)']);
   it.push(['Kumpulkan ','1.500 poin',' untuk masuk Tier 3']);
-  it.push(['Poin dicatat setiap Sabtu · ','final 2–3 Januari','']);
   return it;
 }
 var tickKey='';
