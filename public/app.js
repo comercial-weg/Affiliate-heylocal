@@ -16,7 +16,6 @@ function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
 var nf=new Intl.NumberFormat('id-ID');
 function fmt(v){return nf.format(Math.max(0,v||0));}
-var timeFmt=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});
 var dayFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta'});
 function norm(s){return String(s==null?'':s).trim().replace(/^@+/,'').replace(/\s+/g,'').toLowerCase();}
 function tierOf(v){var t=0;TIERS.forEach(function(x){if(v>=x.min)t=x.n;});return t;}
@@ -96,9 +95,7 @@ function render(s){
   var me=findMe(top),mine=me?me.r.u:null;
 
   // header
-  var lv=$('live');
-  if(s.sample){$('live-t').textContent='Data contoh';lv.classList.add('off');}
-  else if(s.updatedAt){$('live-t').textContent='Update '+timeFmt.format(new Date(s.updatedAt))+' WIB';lv.classList.remove('off');}
+  if(s.sample) note('Data contoh, bukan ranking asli.');
   var bn=boostNow();
   if(bn){
     var t=$('boost-t');t.textContent='';
@@ -240,7 +237,7 @@ function poll(){
     return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){showDiag(j);throw new Error('HTTP '+r.status);}return j;});
   }).then(onSnapshot).catch(function(e){
     console.error(e);failed++;
-    if(failed>=3){$('live').classList.add('off');if(live) note('Koneksi terputus. Menampilkan data terakhir.');}
+    if(failed>=3&&live&&!demo()) note('Koneksi terputus. Menampilkan data terakhir.');
   }).then(function(){setTimeout(poll,pollMs);});
 }
 /* back in the tab after a while: refresh right away */
@@ -248,7 +245,7 @@ document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible') return;
   fetch(API,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)onSnapshot(j);}).catch(function(){});
 });
-window.addEventListener('hashchange',function(){showAll=false;show();if(location.hash!=='#cek')$('diag').hidden=true;});
+window.addEventListener('hashchange',function(){showAll=false;note('');show();if(location.hash!=='#cek')$('diag').hidden=true;});
 
 try{var saved=localStorage.getItem(LS_ME);if(saved) $('q').value='@'+saved;}catch(e){}
 live=loadLocal();
