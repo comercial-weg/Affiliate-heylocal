@@ -1,28 +1,64 @@
 # Leaderboard Locallady Creator · Heylocal
 
-Mock-up dashboard ranking affiliate untuk program Open Plan Heylocal (TikTok Shop & Shopee).
+Halaman ranking untuk peserta program Open Plan Challenge Locallady Creator (TikTok Shop & Shopee, 6–31 Des 2026).
+Dibuat terutama untuk HP, dan juga bisa dibuka di browser desktop. Arsitekturnya mengikuti papan "Ranking Jastiper" Imperfect:
+server Node kecil (atau Vercel Function) membaca Google Sheet, menggabungkan poin per akun, dan halaman mengambil `/api/state` secara berkala.
 
-- Buka `index.html` di browser. Tidak perlu build.
-- Sumber data: Google Sheet "Tracking Video Open Plan", tab **Rekap Point**, rincian per video (kolom I:U).
-  Dashboard mencoba membaca sheet secara langsung. Kalau sheet belum dibagikan "Anyone with the link",
-  dashboard memakai snapshot yang tertanam di file.
-- Dikelompokkan per username (huruf kecil), dengan tampilan Semua / TikTok / Shopee.
-  Tier hadiah selalu dihitung dari total poin semua platform, sama seperti kolom A:G di Rekap Point.
-- Tombol "Simulasi akhir campaign" hanya untuk melihat tampilan dengan data penuh; datanya dibuat-buat dan diberi label jelas.
+- **Satu akun = satu ranking.** Poin TikTok + Shopee dijumlah per username. Huruf besar/kecil dan `@` diabaikan, jadi `@Futricafufu` = `futricafufu`.
+- **Sumber poin:** tab **Rekap Point**, rincian per konten (kolom I:U). Hanya baris berstatus `Valid` yang dihitung, dan poinnya diambil dari kolom *Total Poin*.
+- **Isi halaman:**
+  - Waktu update terakhir dan banner momen boost (otomatis tampil 10–15 dan 25–31 Des).
+  - Ringkasan: jumlah kreator, konten valid, dan kreator yang sudah mencapai tier.
+  - **Cek posisi kamu**: peringkat, poin, progress ke tier berikutnya, "butuh X poin lagi (≈ N konten)", dan selisih dengan peringkat di atasnya. Username disimpan di HP peserta.
+  - Podium Top 3, daftar ranking lengkap, batas poin Tier 1/2/3, dan cara mendapat poin.
+  - Hadiah tier **belum ditampilkan**.
+- **Privasi:** browser hanya menerima username, jumlah konten, dan poin. Link video, nomor HP, dan tab pendaftaran tidak pernah dikirim.
 
-## Halaman peringkat untuk peserta (`peserta/`)
+```
+public/        index.html, app.js, logo.png   halaman peserta
+server/        aggregate.js (parsing + ranking), collector.js, api.js, config.js, index.js (server lokal)
+server/sources gsheet.js (akun layanan), sheet.js (link CSV)
+api/state.js   Vercel Function untuk /api/state dan /healthz
+admin/         mock-up dashboard admin (file statis terpisah)
+```
 
-Halaman simpel untuk dibagikan ke peserta: satu ranking per akun (poin TikTok + Shopee digabung),
-pencarian username, dan update otomatis setiap 5 menit.
+## Deploy ke Vercel
 
-Pasang lewat Google Apps Script supaya sheet tetap privat dan data selalu live:
+1. **Siapkan akun layanan Google** (sekali saja):
+   1. Di Google Cloud Console, buat project dan aktifkan **Google Sheets API**.
+   2. Buat **Service account**, lalu buat key **JSON** dan unduh filenya.
+   3. Di Google Sheet "Tracking Video Open Plan", klik **Share**, tambahkan email akun layanan (`...@...iam.gserviceaccount.com`) sebagai **Viewer**.
+2. **Import repo ini di Vercel.** Build otomatis menjalankan `npm test`.
+3. **Isi Environment Variables:**
+   - `SPREADSHEET_ID`: link atau ID sheet tracking.
+   - `GOOGLE_SERVICE_ACCOUNT_JSON`: seluruh isi file key JSON, tempel apa adanya.
+   - `SHEET_RANGE` (opsional): default `'Rekap Point'!I3:U`.
+   - `CACHE_SECONDS` (opsional): default 30, jadi sheet dibaca paling sering sekali per 30 detik, berapa pun jumlah pengunjungnya.
+4. **Deploy, lalu bagikan link-nya ke peserta.**
 
-1. Buka sheet "Tracking Video Open Plan", lalu pilih **Extensions > Apps Script**.
-2. Ganti isi `Code.gs` dengan isi file `peserta/Code.gs`.
-3. Klik **+ > HTML**, beri nama `Index`, lalu tempel isi `peserta/Index.html`.
-4. Pilih **Deploy > New deployment > Web app**. Isi *Execute as*: **Me** dan *Who has access*: **Anyone**. Klik Deploy, lalu izinkan aksesnya.
-5. Bagikan link Web app (`https://script.google.com/macros/s/.../exec`) ke peserta.
+Key akun layanan jangan di-commit ke repo dan jangan dikirim lewat chat; simpan hanya di Environment Variables Vercel (atau `.env` lokal, yang sudah di-ignore).
 
-Yang dikirim ke halaman hanya username dan poin dari video berstatus Valid di tab Rekap Point.
-Link video, data pendaftaran, dan tab lain tidak ikut terbuka.
-Kalau `Index.html` dibuka langsung tanpa Apps Script, halaman menampilkan data contoh tanggal 14 Des.
+Alternatif tanpa akun layanan: **File > Share > Publish to web**, pilih tab Rekap Point saja dengan format CSV, lalu isi `SHEET_URL` dengan link tersebut dan `DATA_SOURCES=sheet`.
+
+## Jalan di komputer sendiri
+
+```bash
+cp .env.example .env
+```
+
+Isi `.env`, lalu jalankan:
+
+```bash
+npm start
+```
+
+Buka http://localhost:3000. Tidak ada dependency npm; cukup Node 22.
+
+## Cek dan uji
+
+- `…/#contoh`: tampilan dengan data contoh, ditandai "Data contoh".
+- `…/#cek`: diagnostik sumber data (jumlah baris valid, tidak valid, dilewati, error).
+- `/healthz`: status sumber data dalam JSON (200 kalau sheet terbaca, 503 kalau tidak).
+- `npm test`: tes parsing Rekap Point, penggabungan per akun, ranking dan tier, akun layanan (dengan server Google tiruan), dan fungsi Vercel.
+
+Kalau sheet sempat gagal dibaca, halaman tetap menampilkan ranking terakhir yang berhasil dimuat.
