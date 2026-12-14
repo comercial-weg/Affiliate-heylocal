@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaderboard Locallady Creator · Heylocal</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9;
+    --surface-1: #ffffff;
+    --surface-2: #f3f3f3;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #e7e7e7;
+    --axis: #c2c2c2;
+    --border: rgba(11,11,11,0.10);
+    --tiktok: #257de0;     /* categorical slot 1 */
+    --shopee: #f47230;     /* categorical slot 2 */
+    --boost-band: rgba(242,166,0,0.10);
+    --boost-ink: #8a5f00;
+    --good: #006c10;
+    --track: #ececec;
+    --accent: #191919;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919; --surface-2: #222222;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --tiktok: #338ced; --shopee: #e76624;
+      --boost-band: rgba(210,142,5,0.14); --boost-ink: #f2c15a;
+      --good: #53c556; --track: #2c2c2c; --accent: #efefef;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --surface-2: #222222;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --tiktok: #338ced; --shopee: #e76624;
+    --boost-band: rgba(210,142,5,0.14); --boost-ink: #f2c15a;
+    --good: #53c556; --track: #2c2c2c; --accent: #efefef;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+  header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+  .eyebrow { letter-spacing: .28em; font-size: 11px; color: var(--text-secondary); text-transform: uppercase; }
+  h1 { margin: 4px 0 2px; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+  .sub { color: var(--text-secondary); }
+  .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-1); font-size: 12px; color: var(--text-secondary);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .pill.boost { color: var(--boost-ink); background: var(--boost-band); border-color: transparent; font-weight: 600; }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 22px 0 14px; }
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-weight: 600;
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--border); }
+  .search {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+    border-radius: 10px; padding: 8px 12px; font: inherit; min-width: 220px;
+  }
+
+  .sim-banner {
+    display: none; margin: 0 0 14px; padding: 10px 14px; border-radius: 10px;
+    background: repeating-linear-gradient(45deg, var(--boost-band) 0 10px, transparent 10px 20px), var(--surface-1);
+    border: 1px dashed var(--boost-ink); color: var(--boost-ink); font-weight: 600;
+  }
+  body.sim .sim-banner { display: block; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { padding: 14px 16px; }
+  .kpi .label { color: var(--text-secondary); font-size: 12px; }
+  .kpi .value { font-size: 28px; font-weight: 700; margin-top: 2px; }
+  .kpi .note { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+
+  .grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-top: 12px; }
+  .section { padding: 16px 18px; }
+  .section h2 { margin: 0 0 2px; font-size: 15px; }
+  .section .hint { color: var(--text-secondary); font-size: 12px; margin-bottom: 12px; }
+
+  /* tier cards */
+  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tier { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-1); }
+  .tier .stars { letter-spacing: 2px; font-size: 13px; color: var(--text-primary); }
+  .tier .name { font-weight: 700; margin-top: 2px; }
+  .tier .req { color: var(--text-secondary); font-size: 12px; }
+  .tier .prize { font-size: 12px; margin-top: 6px; min-height: 34px; }
+  .tier .count { font-size: 22px; font-weight: 700; margin-top: 8px; }
+  .tier .count small { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+
+  /* podium */
+  .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .pod { padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-1); }
+  .pod .rk { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+  .pod .who { font-weight: 700; font-size: 15px; margin: 2px 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pod .pts { font-size: 24px; font-weight: 700; }
+  .pod .pts small { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+
+  /* chart */
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.12); opacity: 0; transition: opacity .08s; white-space: nowrap; z-index: 5;
+  }
+  .tip b { font-weight: 700; }
+  .tip .row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  .tip .row span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: 12px; }
+
+  /* table */
+  .tablecard { margin-top: 12px; overflow: hidden; }
+  .tablehead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px 6px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 12px; text-align: left; border-top: 1px solid var(--grid); vertical-align: middle; }
+  th { font-size: 12px; color: var(--text-secondary); font-weight: 600; border-top: 0; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr.main { cursor: pointer; }
+  tbody tr.main:hover { background: var(--surface-2); }
+  .rank { font-weight: 700; width: 44px; font-variant-numeric: tabular-nums; }
+  .user { font-weight: 600; }
+  .plats { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+  .chip { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); display: inline-flex; align-items: center; gap: 5px; }
+  .total { font-weight: 700; font-size: 15px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; border: 1px solid var(--border); }
+  .badge.t1 { background: var(--accent); color: var(--surface-1); border-color: transparent; }
+  .badge.t2 { background: var(--surface-2); }
+  .badge.t3 { background: transparent; }
+  .badge.t0 { font-weight: 500; color: var(--text-secondary); border-style: dashed; }
+  .prog { min-width: 240px; }
+  .bar { position: relative; height: 10px; border-radius: 5px; background: var(--track); }
+  .bar .fill { position: absolute; top: 0; bottom: 0; display: flex; gap: 2px; left: 0; }
+  .bar .fill i { display: block; height: 100%; }
+  .bar .fill i:first-child { border-radius: 5px 0 0 5px; }
+  .bar .fill i:last-child { border-radius: 0 5px 5px 0; }
+  .bar .fill i:only-child { border-radius: 5px; }
+  .bar .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--surface-1); }
+  .bar .tick::after { content: ""; position: absolute; left: 0; top: 3px; bottom: 3px; width: 2px; background: var(--axis); }
+  .proglbl { font-size: 11px; color: var(--text-secondary); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px; }
+  .proglbl b { color: var(--text-primary); font-weight: 600; }
+  tr.detail td { background: var(--surface-2); padding: 0; }
+  .detailbox { padding: 10px 14px 14px 56px; }
+  .detailbox table th, .detailbox table td { padding: 6px 8px; font-size: 12px; border-top: 1px solid var(--grid); }
+  .detailbox a { color: var(--tiktok); text-decoration: none; }
+  .detailbox a:hover { text-decoration: underline; }
+  .boosttag { font-size: 11px; color: var(--boost-ink); background: var(--boost-band); padding: 1px 6px; border-radius: 6px; font-weight: 600; }
+  .empty { padding: 28px; text-align: center; color: var(--text-secondary); }
+  footer { color: var(--text-secondary); font-size: 12px; margin-top: 16px; line-height: 1.6; }
+  .linkbtn { background: none; border: 0; color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 0; }
+
+  @media (max-width: 900px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid2 { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+    .prog { min-width: 140px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">H E Y L O C A L · Open Plan</div>
+      <h1>Leaderboard Locallady Creator</h1>
+      <div class="sub">Challenge affiliate TikTok Shop &amp; Shopee · Periode 6–31 Des 2026</div>
+    </div>
+    <div class="meta">
+      <span class="pill boost" id="boostPill" hidden>⚡ Momen boost aktif · 15 poin/konten</span>
+      <span class="pill" id="srcPill"><span class="dot" style="background:var(--text-secondary)"></span>Memuat data…</span>
+      <button class="pill" id="themeBtn" style="cursor:pointer" title="Ganti tema">◐ Tema</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Platform">
+      <button data-plat="all" aria-pressed="true">Semua</button>
+      <button data-plat="Tiktok" aria-pressed="false"><span class="sw" style="background:var(--tiktok)"></span>TikTok</button>
+      <button data-plat="Shopee" aria-pressed="false"><span class="sw" style="background:var(--shopee)"></span>Shopee</button>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+      <input class="search" id="q" type="search" placeholder="Cari username…">
+      <div class="seg" role="group" aria-label="Sumber data">
+        <button data-mode="real" aria-pressed="true">Data asli</button>
+        <button data-mode="sim" aria-pressed="false">Simulasi akhir campaign</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-banner">DATA SIMULASI: angka di bawah dibuat-buat untuk menggambarkan tampilan dashboard di akhir campaign. Ini bukan data peserta.</div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="label">Kreator aktif</div><div class="value" id="kCreators">–</div><div class="note" id="kCreatorsN"></div></div>
+    <div class="card kpi"><div class="label">Video valid</div><div class="value" id="kVideos">–</div><div class="note" id="kVideosN"></div></div>
+    <div class="card kpi"><div class="label">Total poin terkumpul</div><div class="value" id="kPoints">–</div><div class="note" id="kPointsN"></div></div>
+    <div class="card kpi"><div class="label">Sudah capai tier hadiah</div><div class="value" id="kTier">–</div><div class="note" id="kTierN"></div></div>
+  </section>
+
+  <div class="grid2">
+    <div class="card section">
+      <h2>Progres tier hadiah</h2>
+      <div class="hint">Tanpa kuota: semua yang mencapai poin dapat hadiah. Satu peserta hanya dapat tier tertinggi. Tier dihitung dari total poin semua platform.</div>
+      <div class="tiers" id="tiers"></div>
+      <div class="podium" id="podium"></div>
+    </div>
+    <div class="card section">
+      <h2 id="chartTitle">Poin per hari</h2>
+      <div class="hint">Berdasarkan tanggal upload. Area berwarna = momen boost (Twin Date 10–15 Des, Payday 25–31 Des).</div>
+      <div class="legend" id="legend"></div>
+      <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+    </div>
+  </div>
+
+  <div class="card tablecard">
+    <div class="tablehead">
+      <div>
+        <h2 style="margin:0;font-size:15px" id="tableTitle">Ranking semua platform</h2>
+        <div class="hint" style="color:var(--text-secondary);font-size:12px" id="tableHint">Klik baris untuk melihat daftar video.</div>
+      </div>
+      <div class="legend" style="margin:0">
+        <span><span class="sw" style="background:var(--tiktok)"></span>Poin TikTok</span>
+        <span><span class="sw" style="background:var(--shopee)"></span>Poin Shopee</span>
+        <span><span class="sw" style="background:var(--axis);width:2px;border-radius:0"></span>Batas tier 1.500 / 2.000 / 3.000</span>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th class="num">Video valid</th>
+          <th class="num hide-sm">Poin konten</th>
+          <th class="num hide-sm">Bonus views</th>
+          <th class="num">Total poin</th>
+          <th>Progres ke tier berikutnya</th>
+          <th>Tier</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    Sumber: Google Sheet "Tracking Video Open Plan", tab <b>Rekap Point</b> (rincian poin per video, kolom I:U). Yang dihitung hanya video berstatus <b>Valid</b>.
+    Aturan poin: 10 poin/konten di hari reguler, 15 di momen boost. Bonus views: &gt;1rb +2, &gt;10rb +5, &gt;50rb +10, &gt;100rb +15 (level tertinggi saja).
+    Poin dicatat setiap Sabtu. <span id="updated"></span>
+  </footer>
+</div>
+
+<script>
+/* ---------- Konfigurasi ---------- */
+const SHEET_ID = "1xfFtFp2LeXn1QCByPm_HbU5qee2Q0au_Hxpe-b-PZBM";
+const SHEET_TAB = "Rekap Point";
+const SHEET_RANGE = "I4:U";               // rincian poin per video
+const START = new Date(2026, 11, 6), END = new Date(2026, 11, 31);
+const BOOST = [[10, 15], [25, 31]];         // tanggal Desember
+const TIERS = [
+  { key: "t3", name: "Tier 3", min: 1500, stars: "★",   value: "Rp 239.000", prize: "Edge Scarf" },
+  { key: "t2", name: "Tier 2", min: 2000, stars: "★★",  value: "Rp 569.000", prize: "Voucher Rp 250.000 + Softure Travel Prayer Set" },
+  { key: "t1", name: "Tier 1", min: 3000, stars: "★★★", value: "Rp 999.000", prize: "Voucher Rp 500.000 + Lea Slouchy Tote" },
+];
+const SCALE_MAX = 3300;
+
+/* Snapshot Rekap Point (14 Des 2026), dipakai kalau sheet tidak bisa dibaca langsung */
+const SNAPSHOT_DATE = "14 Des 2026";
+const SNAPSHOT = [
+  [4,"kulocundamani","Tiktok","09/12/2026","https://vt.tiktok.com/ZSGdKBPyH/",0,"Valid","Tidak",10,0,10],
+  [5,"bubuncantiq","Shopee","10/12/2026","https://id.shp.ee/n9w685bo",0,"Valid","Ya",15,0,15],
+  [6,"kulocundamani","Tiktok","10/12/2026","https://vt.tiktok.com/ZSG8ymGqm/",0,"Valid","Ya",15,0,15],
+  [7,"auliamuthiarachmi","Tiktok","10/12/2026","https://vt.tiktok.com/ZSGLpx5tX/",0,"Valid","Ya",15,0,15],
+  [8,"bubuncantiq","Shopee","10/12/2026","https://id.shp.ee/ig1bwktm",0,"Valid","Ya",15,0,15],
+  [9,"kulocundamani","Tiktok","11/12/2026","https://vt.tiktok.com/ZSGYFRxtL/",0,"Valid","Ya",15,0,15],
+  [10,"nikmatulkhasanah_","Tiktok","11/12/2026","https://vt.tiktok.com/ZSGYrCR1T/",0,"Valid","Ya",15,0,15],
+  [11,"auliamuthiarachmi","Shopee","11/12/2026","https://id.shp.ee/l75mh6oo",0,"Valid","Ya",15,0,15],
+  [12,"sitinurhalima_","Tiktok","10/12/2026","https://vt.tiktok.com/ZSGYBygRx/",0,"Valid","Ya",15,0,15],
+  [13,"mengejarangkot02","Shopee","11/12/2026","https://vt.tiktok.com/ZSGYxf1uu/",0,"Valid","Ya",15,0,15],
+  [14,"bubuncantiq","Shopee","11/12/2026","https://id.shp.ee/qzk4uol5",0,"Valid","Ya",15,0,15],
+  [15,"kusty096","Tiktok","11/12/2026","https://vt.tiktok.com/ZSG2F8HYF/",0,"Valid","Ya",15,0,15],
+  [16,"mengejarangkot02","Shopee","11/12/2026","https://id.shp.ee/w9c9db5b",0,"Valid","Ya",15,0,15],
+  [17,"kulocundamani","Tiktok","11/12/2026","https://vt.tiktok.com/ZSG2Bk2jj/",0,"Valid","Ya",15,0,15],
+  [18,"nabilamadhy","Tiktok","11/12/2026","https://vt.tiktok.com/ZSG2C8U1B/",0,"Valid","Ya",15,0,15],
+  [19,"bubuncantiq","Shopee","11/12/2026","https://id.shp.ee/nx0rp25e",0,"Valid","Ya",15,0,15],
+  [20,"kusty096","Tiktok","12/12/2026","https://vt.tiktok.com/ZSGjvMQoS/",0,"Valid","Ya",15,0,15],
+  [21,"futricafufu","Tiktok","12/12/2026","https://vt.tiktok.com/ZSG6swxhY/",0,"Valid","Ya",15,0,15],
+  [22,"futricafufu","Tiktok","12/12/2026","https://vt.tiktok.com/ZSGMKoBuQ/",0,"Valid","Ya",15,0,15],
+  [23,"futricafufu","Shopee","13/12/2026","https://id.shp.ee/uxcv1nis",0,"Valid","Ya",15,0,15],
+  [24,"kulocundamani","Tiktok","13/12/2026","https://vt.tiktok.com/ZSGk1HY5K/",0,"Valid","Ya",15,0,15],
+  [25,"futricafufu","Shopee","13/12/2026","https://id.shp.ee/pexwebfz",0,"Valid","Ya",15,0,15],
+  [26,"reviewbyrins","Tiktok","13/12/2026","https://vt.tiktok.com/ZSGkYCfDk/",0,"Valid","Ya",15,0,15],
+  [27,"bubuncantiq","Shopee","13/12/2026","https://id.shp.ee/w4f0t8q6",0,"Valid","Ya",15,0,15],
+  [28,"futricafufu","Tiktok","14/12/2026","https://vt.tiktok.com/ZSGS13rET/",0,"Valid","Ya",15,0,15],
+  [29,"futricafufu","Tiktok","14/12/2026","https://vt.tiktok.com/ZSGSd9otV/",0,"Valid","Ya",15,0,15],
+];
+
+/* ---------- Util ---------- */
+const fmt = n => n.toLocaleString("id-ID");
+const num = v => { if (typeof v === "number") return v; const s = String(v ?? "").replace(/\./g, "").replace(",", "."); const n = parseFloat(s); return isNaN(n) ? 0 : n; };
+const parseDate = s => { const m = String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+const normPlat = p => /shopee/i.test(p) ? "Shopee" : /tik/i.test(p) ? "Tiktok" : (p || "-");
+const isBoostDay = d => d && d.getMonth() === 11 && BOOST.some(([a, b]) => d.getDate() >= a && d.getDate() <= b);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tierOf = pts => [...TIERS].reverse().find(t => pts >= t.min) || null;
+const platVar = p => p === "Shopee" ? "var(--shopee)" : "var(--tiktok)";
+const platLabel = p => p === "Shopee" ? "Shopee" : "TikTok";
+
+function rowToVideo(r) {
+  const d = parseDate(r[3]);
+  return {
+    row: r[0], user: String(r[1]).trim().toLowerCase(), platform: normPlat(r[2]), date: d, dateStr: r[3],
+    link: r[4], views: num(r[5]), status: String(r[6] ?? "").trim(), boost: /^ya$/i.test(String(r[7]).trim()),
+    pk: num(r[8]), pb: num(r[9]), total: num(r[10]),
+  };
+}
+
+/* CSV parser (untuk gviz) */
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== "\r") cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+async function loadLive() {
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(SHEET_TAB)}&range=${SHEET_RANGE}`;
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const text = await res.text();
+  if (/<html/i.test(text.slice(0, 200))) throw new Error("Sheet tidak publik");
+  // kolom I..U -> 0 baris,1 user,2 platform,3 tanggal,4 link,5 views,6 terdaftar,7 cek,8 status,9 boost,10 pk,11 pb,12 total
+  return parseCSV(text)
+    .filter(r => r[1] && r[1].trim())
+    .map(r => rowToVideo([r[0], r[1], r[2], r[3], r[4], r[5], r[8], r[9], r[10], r[11], r[12]]));
+}
+
+/* ---------- Simulasi (hanya untuk mock-up) ---------- */
+function makeSim() {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const people = [
+    ["futricafufu", 11, .55], ["kulocundamani", 9.5, .1], ["bubuncantiq", 8, .95], ["kusty096", 7, .3],
+    ["mengejarangkot02", 6.2, .7], ["auliamuthiarachmi", 5.5, .45], ["nabilamadhy", 4.2, .15], ["sitinurhalima_", 3.4, .2],
+    ["reviewbyrins", 2.6, .35], ["nikmatulkhasanah_", 1.8, .1], ["kreator_demo_a", 1.2, .6], ["kreator_demo_b", .6, .5],
+  ];
+  const out = []; let row = 4;
+  for (let day = 6; day <= 31; day++) {
+    const d = new Date(2026, 11, day), boost = isBoostDay(d);
+    for (const [user, rate, shopeeShare] of people) {
+      const n = Math.max(0, Math.round(rate * (boost ? 1.25 : 0.8) * (0.6 + rnd() * 0.8)));
+      for (let k = 0; k < n; k++) {
+        const r = rnd(), views = r > .985 ? 120000 : r > .95 ? 60000 : r > .85 ? 15000 : r > .5 ? 2500 : Math.round(rnd() * 900);
+        const pb = views > 100000 ? 15 : views > 50000 ? 10 : views > 10000 ? 5 : views > 1000 ? 2 : 0, pk = boost ? 15 : 10;
+        const platform = rnd() < shopeeShare ? "Shopee" : "Tiktok";
+        out.push({ row: row++, user, platform, date: d, dateStr: `${String(day).padStart(2, "0")}/12/2026`, link: "#", views, status: "Valid", boost, pk, pb, total: pk + pb });
+      }
+    }
+  }
+  return out;
+}
+
+/* ---------- State ---------- */
+const state = { plat: "all", mode: "real", q: "", open: new Set(), real: [], sim: null, source: "" };
+
+function videos() {
+  const all = state.mode === "sim" ? (state.sim ||= makeSim()) : state.real;
+  return all.filter(v => /^valid$/i.test(v.status));
+}
+
+function aggregate(vids) {
+  const by = new Map();
+  for (const v of vids) {
+    let a = by.get(v.user);
+    if (!a) by.set(v.user, a = { user: v.user, vids: [], n: 0, pk: 0, pb: 0, total: 0, Tiktok: 0, Shopee: 0, nT: 0, nS: 0 });
+    a.vids.push(v); a.n++; a.pk += v.pk; a.pb += v.pb; a.total += v.total;
+    if (v.platform === "Shopee") { a.Shopee += v.total; a.nS++; } else { a.Tiktok += v.total; a.nT++; }
+  }
+  return [...by.values()];
+}
+
+/* ---------- Render ---------- */
+function render() {
+  document.body.classList.toggle("sim", state.mode === "sim");
+  const all = videos();
+  const combined = aggregate(all);                       // tier resmi = total semua platform
+  const tierMap = new Map(combined.map(a => [a.user, tierOf(a.total)]));
+  const scoped = state.plat === "all" ? all : all.filter(v => v.platform === state.plat);
+  let rows = aggregate(scoped).sort((a, b) => b.total - a.total || b.n - a.n || a.user.localeCompare(b.user));
+  rows.forEach((r, i) => r.rank = (i > 0 && rows[i - 1].total === r.total) ? rows[i - 1].rank : i + 1);
+
+  // KPI
+  const nCreators = rows.length, nVid = scoped.length, pts = scoped.reduce((s, v) => s + v.total, 0);
+  const reached = combined.filter(a => tierOf(a.total)).length;
+  document.getElementById("kCreators").textContent = fmt(nCreators);
+  document.getElementById("kCreatorsN").textContent = state.plat === "all"
+    ? `${aggregate(all.filter(v => v.platform === "Tiktok")).length} di TikTok · ${aggregate(all.filter(v => v.platform === "Shopee")).length} di Shopee`
+    : `upload di ${platLabel(state.plat)}`;
+  document.getElementById("kVideos").textContent = fmt(nVid);
+  document.getElementById("kVideosN").textContent = `${fmt(scoped.filter(v => v.boost).length)} di momen boost`;
+  document.getElementById("kPoints").textContent = fmt(pts);
+  document.getElementById("kPointsN").textContent = `${fmt(scoped.reduce((s, v) => s + v.pb, 0))} dari bonus views`;
+  document.getElementById("kTier").textContent = `${reached} / ${combined.length}`;
+  const best = combined.sort((a, b) => b.total - a.total)[0];
+  document.getElementById("kTierN").textContent = reached ? "kreator sudah dapat hadiah"
+    : best ? `tertinggi ${fmt(best.total)} poin · butuh ${fmt(TIERS[0].min - best.total)} lagi ke Tier 3` : "";
+
+  // Tier cards (selalu total semua platform)
+  document.getElementById("tiers").innerHTML = [...TIERS].reverse().map(t => {
+    const c = combined.filter(a => tierOf(a.total) === t).length;
+    return `<div class="tier"><div class="stars">${t.stars}</div><div class="name">${t.name}</div>
+      <div class="req">≥ ${fmt(t.min)} poin · nilai ${t.value}</div><div class="prize">${t.prize}</div>
+      <div class="count">${c} <small>kreator</small></div></div>`;
+  }).join("");
+
+  // Podium
+  const top = rows.slice(0, 3);
+  document.getElementById("podium").innerHTML = top.length ? top.map((r, i) => `
+    <div class="pod"><div class="rk">${["🥇 Peringkat 1", "🥈 Peringkat 2", "🥉 Peringkat 3"][i]}${state.plat !== "all" ? " · " + platLabel(state.plat) : ""}</div>
+    <div class="who">@${esc(r.user)}</div>
+    <div class="pts">${fmt(r.total)} <small>poin</small></div><div class="rk" style="font-weight:400">${fmt(r.n)} video valid</div></div>`).join("") : "";
+
+  // Chart
+  renderChart(scoped);
+
+  // Table
+  document.getElementById("tableTitle").textContent = state.plat === "all" ? "Ranking semua platform" : `Ranking ${platLabel(state.plat)}`;
+  document.getElementById("tableHint").textContent = state.plat === "all"
+    ? "Klik baris untuk melihat daftar video."
+    : `Peringkat dari poin di ${platLabel(state.plat)} saja. Kolom Tier tetap memakai total semua platform. Klik baris untuk melihat daftar video.`;
+  const q = state.q.trim().toLowerCase();
+  const shown = q ? rows.filter(r => r.user.includes(q)) : rows;
+  const tb = document.getElementById("tbody");
+  if (!shown.length) { tb.innerHTML = `<tr><td colspan="8" class="empty">Belum ada video valid${q ? " untuk pencarian ini" : ""}.</td></tr>`; return; }
+  tb.innerHTML = shown.map(r => rowHTML(r, tierMap.get(r.user), combined.find(a => a.user === r.user))).join("");
+  tb.querySelectorAll("tr.main").forEach(tr => tr.addEventListener("click", () => {
+    const u = tr.dataset.user; state.open.has(u) ? state.open.delete(u) : state.open.add(u); render();
+  }));
+}
+
+function rowHTML(r, tier, comb) {
+  const scaleOf = v => Math.min(100, v / SCALE_MAX * 100);
+  const segs = state.plat === "all" ? [["Tiktok", r.Tiktok], ["Shopee", r.Shopee]] : [[state.plat, r.total]];
+  const fillW = scaleOf(r.total);
+  const ticks = TIERS.map(t => `<span class="tick" style="left:${scaleOf(t.min)}%"></span>`).join("");
+  const totalAll = comb ? comb.total : r.total;
+  const next = TIERS.find(t => totalAll < t.min);
+  const progText = next ? `<span><b>${fmt(next.min - totalAll)}</b> poin lagi ke ${next.name}</span>` : `<span><b>Tier tertinggi tercapai</b></span>`;
+  const plats = [r.nT ? `<span class="chip"><span class="dot" style="background:var(--tiktok)"></span>${r.nT}</span>` : "", r.nS ? `<span class="chip"><span class="dot" style="background:var(--shopee)"></span>${r.nS}</span>` : ""].join("");
+  const badge = tier ? `<span class="badge ${tier.key}">${tier.stars} ${tier.name}</span>` : `<span class="badge t0">Belum</span>`;
+  const open = state.open.has(r.user);
+  const tipBits = segs.filter(s => s[1] > 0).map(s => `${platLabel(s[0])}: ${fmt(s[1])}`).join(" · ");
+  let html = `<tr class="main" data-user="${esc(r.user)}" aria-expanded="${open}">
+    <td class="rank">${r.rank}</td>
+    <td><span class="user">@${esc(r.user)}</span>${state.plat === "all" ? `<span class="plats">${plats}</span>` : ""}</td>
+    <td class="num">${fmt(r.n)}</td>
+    <td class="num hide-sm">${fmt(r.pk)}</td>
+    <td class="num hide-sm">${fmt(r.pb)}</td>
+    <td class="num total">${fmt(r.total)}</td>
+    <td class="prog"><div class="bar" title="${tipBits}"><div class="fill" style="width:${fillW}%">${segs.filter(s => s[1] > 0).map(s => `<i style="flex:${s[1]} 1 0;background:${platVar(s[0])}"></i>`).join("")}</div>${ticks}</div>
+      <div class="proglbl">${progText}${state.plat !== "all" && comb && comb.total !== r.total ? `<span>total semua: ${fmt(comb.total)}</span>` : ""}</div></td>
+    <td>${badge}</td></tr>`;
+  if (open) {
+    const vs = [...r.vids].sort((a, b) => (b.date - a.date) || (b.row - a.row));
+    html += `<tr class="detail"><td colspan="8"><div class="detailbox"><table>
+      <thead><tr><th>Tanggal</th><th>Platform</th><th>Link</th><th class="num">Views</th><th class="num">Poin konten</th><th class="num">Bonus</th><th class="num">Total</th></tr></thead>
+      <tbody>${vs.map(v => `<tr><td>${esc(v.dateStr)} ${v.boost ? '<span class="boosttag">⚡ boost</span>' : ""}</td>
+        <td><span class="chip"><span class="dot" style="background:${platVar(v.platform)}"></span>${platLabel(v.platform)}</span></td>
+        <td>${v.link && v.link !== "#" ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.link.replace(/^https?:\/\//, "").slice(0, 34))}</a>` : "–"}</td>
+        <td class="num">${fmt(v.views)}</td><td class="num">${v.pk}</td><td class="num">${v.pb}</td><td class="num"><b>${v.total}</b></td></tr>`).join("")}</tbody>
+    </table></div></td></tr>`;
+  }
+  return html;
+}
+
+function renderChart(vids) {
+  const days = []; for (let d = new Date(START); d <= END; d.setDate(d.getDate() + 1)) days.push(new Date(d));
+  const plats = state.plat === "all" ? ["Tiktok", "Shopee"] : [state.plat];
+  const data = days.map(d => {
+    const o = { d }; plats.forEach(p => o[p] = 0);
+    vids.forEach(v => { if (v.date && v.date.toDateString() === d.toDateString() && o[v.platform] !== undefined) o[v.platform] += v.total; });
+    o.sum = plats.reduce((s, p) => s + o[p], 0); return o;
+  });
+  document.getElementById("legend").innerHTML = plats.length > 1
+    ? plats.map(p => `<span><span class="sw" style="background:${platVar(p)}"></span>${platLabel(p)}</span>`).join("") : "";
+  document.getElementById("chartTitle").textContent = state.plat === "all" ? "Poin per hari" : `Poin per hari · ${platLabel(state.plat)}`;
+
+  const W = 520, H = 240, m = { t: 22, r: 6, b: 26, l: 38 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const maxV = Math.max(10, ...data.map(o => o.sum));
+  const step = niceStep(maxV / 4); const yMax = Math.ceil(maxV / step) * step;
+  const bw = iw / data.length, barW = Math.max(4, bw - 4);
+  const y = v => m.t + ih - v / yMax * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Poin per hari">`;
+  // boost bands
+  BOOST.forEach(([a, b]) => {
+    const i0 = a - START.getDate(), i1 = Math.min(b, END.getDate()) - START.getDate();
+    s += `<rect x="${m.l + i0 * bw}" y="${m.t}" width="${(i1 - i0 + 1) * bw}" height="${ih}" fill="var(--boost-band)"/>`;
+    s += `<rect x="${m.l + i0 * bw}" y="${m.t - 16}" width="${(i1 - i0 + 1) * bw}" height="16" fill="var(--boost-band)"/><text x="${m.l + i0 * bw + 5}" y="${m.t - 4}" style="fill:var(--boost-ink);font-weight:600">⚡ boost</text>`;
+  });
+  for (let v = 0; v <= yMax; v += step) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? "var(--axis)" : "var(--grid)"}" stroke-width="1"/>`;
+    s += `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  data.forEach((o, i) => {
+    const x = m.l + i * bw + (bw - barW) / 2; let base = 0;
+    const segs = plats.filter(p => o[p] > 0);
+    segs.forEach((p, k) => {
+      const h = o[p] / yMax * ih, top = k === segs.length - 1;
+      const yy = y(base + o[p]) + (k > 0 ? 0 : 0), hh = Math.max(0, h - (k < segs.length - 1 ? 2 : 0));
+      s += top ? `<path d="${roundTop(x, yy, barW, hh, Math.min(3, barW / 2))}" fill="${platVar(p)}"/>`
+               : `<rect x="${x}" y="${yy + 2}" width="${barW}" height="${Math.max(0, hh - 2)}" fill="${platVar(p)}"/>`;
+      base += o[p];
+    });
+    const dd = o.d.getDate();
+    if (dd === 6 || (dd % 5 === 0 && dd !== 30) || dd === 31) s += `<text x="${m.l + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${dd} Des</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${m.l + i * bw}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`;
+  });
+  s += `</svg>`;
+  const box = document.getElementById("chart"), tip = document.getElementById("tip");
+  box.querySelector("svg")?.remove(); box.insertAdjacentHTML("afterbegin", s);
+  box.querySelectorAll(".hit").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      const o = data[+el.dataset.i];
+      tip.innerHTML = `<b>${o.d.getDate()} Des 2026</b>${isBoostDay(o.d) ? ' <span class="boosttag">⚡ boost</span>' : ""}` +
+        plats.map(p => `<div class="row"><span><span class="sw" style="background:${platVar(p)}"></span> ${platLabel(p)}</span><span>${fmt(o[p])} poin</span></div>`).join("") +
+        (plats.length > 1 ? `<div class="row" style="border-top:1px solid var(--grid);margin-top:4px;padding-top:4px"><span>Total</span><span>${fmt(o.sum)} poin</span></div>` : "");
+      const r = box.getBoundingClientRect();
+      let left = e.clientX - r.left + 12; if (left + 170 > r.width) left = e.clientX - r.left - 180;
+      tip.style.left = left + "px"; tip.style.top = Math.max(0, e.clientY - r.top - 20) + "px"; tip.style.opacity = 1;
+      el.setAttribute("fill", "rgba(127,127,127,.08)");
+    });
+    el.addEventListener("mouseleave", () => { tip.style.opacity = 0; el.setAttribute("fill", "transparent"); });
+  });
+}
+function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(x))); const f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function roundTop(x, y, w, h, r) { r = Math.min(r, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+
+/* ---------- Controls ---------- */
+document.querySelectorAll("[data-plat]").forEach(b => b.addEventListener("click", () => {
+  state.plat = b.dataset.plat; state.open.clear();
+  document.querySelectorAll("[data-plat]").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
+}));
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+  state.mode = b.dataset.mode; state.open.clear();
+  document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); setSource();
+}));
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+});
+function setSource() {
+  const pill = document.getElementById("srcPill");
+  if (state.mode === "sim") { pill.innerHTML = `<span class="dot" style="background:var(--boost-ink)"></span>Data simulasi`; return; }
+  pill.innerHTML = state.source === "live"
+    ? `<span class="dot" style="background:var(--good)"></span>Live dari Google Sheet`
+    : `<span class="dot" style="background:var(--text-secondary)"></span>Snapshot ${SNAPSHOT_DATE}`;
+}
+
+(async function init() {
+  const today = new Date();
+  document.getElementById("boostPill").hidden = !isBoostDay(today);
+  try { state.real = await loadLive(); state.source = "live"; }
+  catch (e) { state.real = SNAPSHOT.map(rowToVideo); state.source = "snapshot"; }
+  document.getElementById("updated").textContent = state.source === "live"
+    ? `Dimuat ${today.toLocaleString("id-ID")}.` : `Menampilkan snapshot ${SNAPSHOT_DATE} karena sheet belum bisa dibaca langsung (belum dibagikan publik).`;
+  setSource(); render();
+})();
+</script>
+</body>
+</html>
