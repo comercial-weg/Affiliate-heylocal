@@ -20,8 +20,11 @@ function fakeGoogle(handler) {
     srv.listen(0, '127.0.0.1', () => resolve({ srv, seen, base: 'http://127.0.0.1:' + srv.address().port }));
   });
 }
+let lastPublicKey = null;
 function key() {
-  const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  lastPublicKey = publicKey;
+  // pasted into a one-line env var: real newlines become literal \n
   return JSON.stringify({ client_email: 'board@test.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) });
 }
 
@@ -57,6 +60,9 @@ test('gsheet: logs in with the service account, reads the range, reuses the toke
     const jwt = new URLSearchParams(g.seen[0].body).get('assertion').split('.');
     const claims = JSON.parse(Buffer.from(jwt[1], 'base64url'));
     assert.equal(claims.scope, 'https://www.googleapis.com/auth/spreadsheets.readonly');
+    assert.equal(claims.iss, 'board@test.iam.gserviceaccount.com');
+    assert.deepEqual(JSON.parse(Buffer.from(jwt[0], 'base64url')), { alg: 'RS256', typ: 'JWT' });
+    assert.ok(crypto.verify('RSA-SHA256', Buffer.from(jwt[0] + '.' + jwt[1]), lastPublicKey, Buffer.from(jwt[2], 'base64url')), 'RS256 signature verifies');
   } finally { g.srv.close(); }
 });
 
@@ -76,6 +82,7 @@ test('gsheet: a sheet not shared with the service account says what to do', asyn
 test('gsheet: a broken key is reported at start', () => {
   assert.throws(() => createGoogleSheetSource({ spreadsheet: ID, json: '{' }), /bukan JSON/);
   assert.throws(() => createGoogleSheetSource({ spreadsheet: ID, json: JSON.stringify({ client_email: 'a', private_key: 'x' }) }), /tidak valid/);
+  assert.throws(() => createGoogleSheetSource({ spreadsheet: ID, json: JSON.stringify({ client_email: 'a', private_key: '-----BEGIN PRIVATE KEY-----\\n!!!\\n-----END PRIVATE KEY-----' }) }), /tidak valid/);
 });
 
 test('sheet link: builds the CSV URL of the Rekap Point range', () => {

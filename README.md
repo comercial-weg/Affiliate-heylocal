@@ -2,7 +2,7 @@
 
 Halaman ranking untuk peserta program Open Plan Challenge Locallady Creator (TikTok Shop & Shopee, 6–31 Des 2026).
 Dibuat terutama untuk HP, dan juga bisa dibuka di browser desktop. Arsitekturnya mengikuti papan "Ranking Jastiper" Imperfect:
-server Node kecil (atau Vercel Function) membaca Google Sheet, menggabungkan poin per akun, dan halaman mengambil `/api/state` secara berkala.
+backend kecil (Cloudflare Worker, Vercel Function, atau server Node) membaca Google Sheet, menggabungkan poin per akun, dan halaman mengambil `/api/state` secara berkala.
 
 - **Satu akun = satu ranking.** Poin TikTok + Shopee dijumlah per username. Huruf besar/kecil dan `@` diabaikan, jadi `@Futricafufu` = `futricafufu`.
 - **Sumber poin:** tab **Rekap Point**, rincian per konten (kolom I:U). Hanya baris berstatus `Valid` yang dihitung, dan poinnya diambil dari kolom *Total Poin*.
@@ -18,27 +18,58 @@ server Node kecil (atau Vercel Function) membaca Google Sheet, menggabungkan poi
 public/        index.html, app.js, logo.png   halaman peserta
 server/        aggregate.js (parsing + ranking), collector.js, api.js, config.js, index.js (server lokal)
 server/sources gsheet.js (akun layanan), sheet.js (link CSV)
-api/state.js   Vercel Function untuk /api/state dan /healthz
+worker/        Cloudflare Worker untuk /api/state dan /healthz (wrangler.jsonc)
+api/state.js   Vercel Function (alternatif)
 admin/         mock-up dashboard admin (file statis terpisah)
 ```
 
-## Deploy ke Vercel
+## Deploy ke Cloudflare (Workers)
+
+Halaman (`public/`) disajikan sebagai static assets, dan hanya `/api/state` dan `/healthz` yang menjalankan Worker. Semuanya masuk paket gratis Workers.
 
 1. **Siapkan akun layanan Google** (sekali saja):
    1. Di Google Cloud Console, buat project dan aktifkan **Google Sheets API**.
    2. Buat **Service account**, lalu buat key **JSON** dan unduh filenya.
    3. Di Google Sheet "Tracking Video Open Plan", klik **Share**, tambahkan email akun layanan (`...@...iam.gserviceaccount.com`) sebagai **Viewer**.
-2. **Import repo ini di Vercel.** Build otomatis menjalankan `npm test`.
-3. **Isi Environment Variables:**
+2. **Hubungkan repo ke Cloudflare.** Di dashboard Cloudflare, buka **Workers & Pages > Create > Import a repository**, lalu pilih repo ini dan branch-nya.
+   - Build command: `npm test`
+   - Deploy command: `npx wrangler deploy` (default)
+   - Nama Worker harus sama dengan `name` di `wrangler.jsonc`: `leaderboard-locallady-creator`.
+3. **Isi variabel rahasia.** Buka Worker itu, lalu **Settings > Variables and Secrets**, dan tambahkan sebagai **Secret**:
    - `SPREADSHEET_ID`: link atau ID sheet tracking.
    - `GOOGLE_SERVICE_ACCOUNT_JSON`: seluruh isi file key JSON, tempel apa adanya.
-   - `SHEET_RANGE` (opsional): default `'Rekap Point'!I3:U`.
-   - `CACHE_SECONDS` (opsional): default 30, jadi sheet dibaca paling sering sekali per 30 detik, berapa pun jumlah pengunjungnya.
-4. **Deploy, lalu bagikan link-nya ke peserta.**
+4. **Deploy ulang** (atau push commit baru), lalu buka `https://leaderboard-locallady-creator.<akun>.workers.dev`.
+   Cek `…/healthz`; harus menjawab `"ok":true`. Kalau perlu domain sendiri, tambahkan di **Settings > Domains & Routes**.
 
-Key akun layanan jangan di-commit ke repo dan jangan dikirim lewat chat; simpan hanya di Environment Variables Vercel (atau `.env` lokal, yang sudah di-ignore).
+Variabel lain sudah diisi di `wrangler.jsonc` (`SHEET_RANGE`, `CACHE_SECONDS=30`, `DATA_SOURCES`).
+Ranking di-cache di Cloudflare selama `CACHE_SECONDS`, jadi sheet dibaca paling sering sekali per 30 detik per lokasi, berapa pun jumlah pengunjungnya.
+Kalau sheet gagal dibaca, Worker menjawab dengan ranking terakhir yang berhasil (disimpan sampai 7 hari).
 
-Alternatif tanpa akun layanan: **File > Share > Publish to web**, pilih tab Rekap Point saja dengan format CSV, lalu isi `SHEET_URL` dengan link tersebut dan `DATA_SOURCES=sheet`.
+Lewat terminal, tanpa dashboard:
+
+```bash
+npx wrangler login
+```
+
+```bash
+npx wrangler secret put SPREADSHEET_ID
+```
+
+```bash
+npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
+```
+
+```bash
+npm run cf:deploy
+```
+
+Key akun layanan jangan di-commit ke repo dan jangan dikirim lewat chat; simpan hanya sebagai Secret di Cloudflare (atau di `.dev.vars` / `.env` lokal, yang sudah di-ignore).
+
+Alternatif tanpa akun layanan: **File > Share > Publish to web**, pilih tab Rekap Point saja dengan format CSV, lalu isi `SHEET_URL` dengan link tersebut dan ubah `DATA_SOURCES` menjadi `sheet`.
+
+## Deploy ke Vercel (alternatif)
+
+Import repo di Vercel (build otomatis menjalankan `npm test`), lalu isi Environment Variables `SPREADSHEET_ID` dan `GOOGLE_SERVICE_ACCOUNT_JSON`, sama seperti di atas.
 
 ## Jalan di komputer sendiri
 
@@ -53,12 +84,13 @@ npm start
 ```
 
 Buka http://localhost:3000. Tidak ada dependency npm; cukup Node 22.
+Untuk mencoba versi Cloudflare di komputer sendiri, isi variabel yang sama di `.dev.vars`, lalu jalankan `npm run cf:dev`.
 
 ## Cek dan uji
 
 - `…/#contoh`: tampilan dengan data contoh, ditandai "Data contoh".
 - `…/#cek`: diagnostik sumber data (jumlah baris valid, tidak valid, dilewati, error).
 - `/healthz`: status sumber data dalam JSON (200 kalau sheet terbaca, 503 kalau tidak).
-- `npm test`: tes parsing Rekap Point, penggabungan per akun, ranking dan tier, akun layanan (dengan server Google tiruan), dan fungsi Vercel.
+- `npm test`: tes parsing Rekap Point, penggabungan per akun, ranking dan tier, akun layanan dengan server Google tiruan (termasuk verifikasi tanda tangan JWT), dan fungsi Vercel.
 
 Kalau sheet sempat gagal dibaca, halaman tetap menampilkan ranking terakhir yang berhasil dimuat.
