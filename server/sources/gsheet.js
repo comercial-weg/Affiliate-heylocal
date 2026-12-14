@@ -12,7 +12,7 @@
 const { rowsToRecords } = require('../aggregate');
 
 /* Signing uses WebCrypto (globalThis.crypto.subtle), so the same code runs on
-   Node 22, Vercel and Cloudflare Workers without node:crypto or Buffer. */
+   Node 22 and Vercel (and any runtime with WebCrypto) without node:crypto or Buffer. */
 
 const SCOPES = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 
