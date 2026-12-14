@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F5EEDC">
+<title>Leaderboard Locallady Creator · Heylocal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Leaderboard for participants, made for phones first and for desktop browsers.
+   Data comes from /api/state (tab Rekap Point, merged per username on the server,
+   TikTok + Shopee summed into one account). Palette and type follow the
+   "Brief Locallady Creator by Heylocal" deck: cream page, dark brown ink,
+   gold / silver / bronze tiers, serif display. Prizes are not shown yet. */
+:root{
+  --cream:#F5EEDC;
+  --cream-2:#EDE3CB;
+  --paper:#FFFFFF;
+  --brown:#2A1810;
+  --brown-2:#7A4A21;
+  --muted:#6B5D4F;
+  --gold:#C9A227;
+  --gold-soft:#F3E6B8;
+  --silver:#8E9096;
+  --bronze:#A8774A;
+  --line:rgba(42,24,16,.12);
+  --shadow:0 1px 2px rgba(42,24,16,.06),0 6px 18px rgba(42,24,16,.06);
+  --font-display:'Playfair Display',Georgia,'Times New Roman',serif;
+  --font-body:'Montserrat','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+html{background:var(--cream)}
+/* the page gradient sits on a fixed layer: background-attachment:fixed is ignored on phones */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(165deg,#F8F2E4 0%,#F5EEDC 45%,#EFE4CC 100%)}
+body{
+  margin:0;min-height:100vh;position:relative;
+  color:var(--brown);font-family:var(--font-body);font-size:15px;line-height:1.4;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.swoosh{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.page{position:relative;z-index:1;max-width:1120px;margin:0 auto;
+  padding:max(14px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+
+/* top / bottom rules like the deck ("2026 ...... HEYLOCAL") */
+.rule{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.3em}
+.rule.bot{border-top:2px solid var(--brown);padding-top:8px;margin-top:14px}
+
+/* header */
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px}
+.logo{display:block;width:132px;height:auto}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:var(--muted);text-align:right}
+.live i{flex:none;width:8px;height:8px;border-radius:50%;background:#2E9E5B;animation:pulse 1.8s ease-in-out infinite}
+.live.off i{background:var(--silver);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.kicker{margin:16px 0 4px;font-weight:800;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--brown-2)}
+h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.02;margin:0;letter-spacing:-.01em}
+.sub{margin:8px 0 0;font-size:14px;font-weight:500;color:var(--muted)}
+
+/* boost banner + notes */
+.banner{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 14px;border-radius:14px;
+  background:var(--brown);color:var(--cream);font-weight:600;font-size:13px;line-height:1.35}
+.banner b{color:var(--gold)}
+.banner .ic{font-size:18px}
+.note{margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--gold-soft);font-size:12.5px;font-weight:600}
+.diag{margin-top:8px;font-size:11.5px;color:var(--muted);word-break:break-word}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:var(--paper);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1.1}
+.stat span{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
+
+/* layout: phones get one column (search, ranking, tiers, rules);
+   desktop gets the ranking on the left and a sticky side panel on the right */
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+.aside{display:contents}
+.c-me{order:1}.main{order:2}.c-tier{order:3}.c-rules{order:4}
+@media (min-width:960px){
+  body{font-size:15.5px}
+  .page{padding:22px 32px 36px}
+  .logo{width:168px}
+  h1{font-size:54px}
+  .sub{font-size:15px}
+  .stats{max-width:640px}
+  .grid{grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:22px}
+  .main{grid-column:1;grid-row:1}
+  .aside{display:flex;flex-direction:column;gap:18px;grid-column:2;grid-row:1;position:sticky;top:18px}
+}
+
+.card{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+.card h2{margin:0 0 12px;font-weight:800;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brown-2);display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--gold)}
+
+/* search + "my position" */
+.search{position:relative}
+.search input{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--brown);background:var(--cream);
+  border:1.5px solid transparent;border-radius:12px;padding:12px 40px 12px 14px;outline:none;-webkit-appearance:none;appearance:none}
+.search input::-webkit-search-cancel-button{display:none}
+.search input:focus{border-color:var(--gold);background:#fff}
+.search input::placeholder{color:#9A8B7B;font-weight:500}
+.search button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:8px;
+  background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.me{margin-top:12px}
+.me .top{display:flex;align-items:center;gap:12px}
+.me .rk{flex:none;width:58px;height:58px;border-radius:14px;background:var(--brown);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.me .rk small{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.me .rk b{font-family:var(--font-display);font-size:24px;line-height:1}
+.me .nm{font-weight:800;font-size:16px;word-break:break-all}
+.me .pt{font-size:13px;font-weight:600;color:var(--muted)}
+.me .pt b{font-family:var(--font-display);font-size:21px;color:var(--brown)}
+.me .msg{margin-top:4px;font-size:13px;font-weight:600}
+.me .msg b{color:var(--brown-2)}
+.see{margin-top:10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--brown-2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.miss{margin-top:12px;font-size:13px;color:var(--muted)}
+.hint{margin:10px 0 0;font-size:12px;color:var(--muted)}
+
+/* progress bar with tier marks at 1.500 / 2.000 / 3.000 */
+.bar{position:relative;height:8px;border-radius:99px;background:var(--cream-2);margin-top:12px}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--brown-2);min-width:4px}
+.bar .tick{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--brown);opacity:.3}
+.bar-l{position:relative;height:14px;margin-top:5px;font-size:10px;font-weight:700;color:var(--muted)}
+.bar-l span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.bar-l span:last-child{transform:translateX(-100%)}
+
+/* podium */
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;align-items:end;gap:8px;margin-bottom:10px}
+.pod{background:var(--cream);border-radius:16px;text-align:center;padding:12px 6px;border-top:5px solid var(--c);min-width:0}
+.pod.p1{--c:var(--gold);padding-top:14px;padding-bottom:18px;background:linear-gradient(180deg,#FBF1CF,var(--cream))}
+.pod.p2{--c:var(--silver)}
+.pod.p3{--c:var(--bronze)}
+.pod .crown{display:block;font-size:18px;line-height:1;margin-bottom:4px}
+.pod .md{width:30px;height:30px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:var(--c);color:#fff;font-family:var(--font-display);font-weight:800;font-size:16px}
+.pod.p1 .md{width:36px;height:36px;font-size:19px;color:var(--brown)}
+.pod .nm{font-weight:800;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.pod .v{font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.1;margin-top:4px}
+.pod.p1 .v{font-size:27px}
+.pod .v small{font-family:var(--font-body);font-size:11px;font-weight:600;color:var(--muted);margin-left:3px}
+.pod .t{font-size:11px;font-weight:600;color:var(--muted)}
+.pod.ghost .nm,.pod.ghost .v,.pod.ghost .t{opacity:.3}
+.pod.mine{box-shadow:0 0 0 2.5px var(--brown-2)}
+@media (min-width:960px){.pod .nm{font-size:14px}.pod .v{font-size:26px}.pod.p1 .v{font-size:32px}}
+
+/* ranking list */
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:11px 6px;border-top:1px solid var(--line);scroll-margin:90px}
+.row:first-child{border-top:0}
+.row .rk{font-family:var(--font-display);font-weight:800;font-size:19px;text-align:center;color:var(--brown-2)}
+.row .nm{font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ct{font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px}
+.row .bar{height:5px;margin-top:7px}
+.row .bar .tick{top:-2px;bottom:-2px}
+.row .vl{text-align:right;min-width:52px}
+.row .vl b{display:block;font-family:var(--font-display);font-weight:800;font-size:19px;line-height:1.1}
+.row .vl small{font-size:10.5px;font-weight:600;color:var(--muted)}
+.row.mine{background:var(--gold-soft);border-radius:12px;border-top-color:transparent}
+.row.mine + .row{border-top-color:transparent}
+.tier{display:inline-block;vertical-align:1px;margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:99px;color:#fff}
+.tier.t1{background:var(--gold);color:var(--brown)}
+.tier.t2{background:var(--silver)}
+.tier.t3{background:var(--bronze)}
+.more{display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:13.5px;color:var(--brown);
+  background:var(--cream);border:0;border-radius:12px;padding:12px;cursor:pointer}
+.empty{text-align:center;padding:22px 10px 16px}
+.empty h3{font-family:var(--font-display);font-weight:800;font-size:26px;margin:0}
+.empty p{margin:8px 0 0;color:var(--muted);font-weight:500;font-size:13.5px}
+
+/* tier levels (prizes are not shown yet) */
+.tiers{display:flex;flex-direction:column;gap:8px}
+.tl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--cream);border-left:5px solid var(--c)}
+.tl.t1{--c:var(--gold)}.tl.t2{--c:var(--silver)}.tl.t3{--c:var(--bronze)}
+.tl .n{font-family:var(--font-display);font-weight:800;font-size:19px;color:var(--c);min-width:62px}
+.tl.t1 .n{color:#9C7A10}
+.tl .min{font-weight:800;font-size:14px}
+.tl .cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+
+/* how to earn points */
+.rules{margin:0;padding:0;list-style:none;font-size:13.5px}
+.rules li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.rules li:first-child{border-top:0}
+.rules li b{white-space:nowrap}
+.rules small{color:var(--muted);font-size:11.5px}
+.rules .hd{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-top:12px}
+.foot{margin:20px 0 0;font-size:12px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.live i{animation:none}}
+</style>
+</head>
+<body>
+
+<svg class="swoosh" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+  <g fill="none" stroke-linecap="round" filter="url(#soft)">
+    <path d="M1680 -60 C1250 40 1180 330 820 420 S 260 560 -80 860" stroke="#C9A227" stroke-opacity=".13" stroke-width="220"/>
+    <path d="M1700 520 C1380 560 1180 760 1000 960" stroke="#A8774A" stroke-opacity=".12" stroke-width="160"/>
+  </g>
+</svg>
+
+<main class="page">
+  <div class="rule"><span>2026</span><span>HEYLOCAL</span></div>
+
+  <header>
+    <div class="head">
+      <img class="logo" alt="Locallady Creators" src="logo.png">
+      <span class="live off" id="live" aria-live="polite"><i></i><span id="live-t">Memuat…</span></span>
+    </div>
+    <p class="kicker">Open Plan Challenge · 6–31 Des</p>
+    <h1>Leaderboard Creator</h1>
+    <p class="sub">Poin TikTok Shop + Shopee digabung per akun. Update otomatis.</p>
+    <div class="banner" id="boost" hidden><span class="ic">⚡</span><span id="boost-t"></span></div>
+    <div class="note" id="note" hidden></div>
+    <div class="diag" id="diag" hidden></div>
+    <div class="stats">
+      <div class="stat"><b id="s-creators">0</b><span>kreator</span></div>
+      <div class="stat"><b id="s-contents">0</b><span>konten valid</span></div>
+      <div class="stat"><b id="s-tier">0</b><span>sudah capai tier</span></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="main card" aria-label="Ranking kreator">
+      <h2>Ranking</h2>
+      <div class="podium" id="podium"></div>
+      <ol class="list" id="list"></ol>
+      <button class="more" id="more" type="button" hidden></button>
+      <div class="empty" id="empty" hidden>
+        <h3>Siapa top creator-nya?</h3>
+        <p>Upload konten, kirim link lewat formulir, dan poinmu muncul di sini.</p>
+      </div>
+    </section>
+
+    <div class="aside">
+      <section class="card c-me" aria-label="Cek posisi kamu">
+        <h2>Cek posisi kamu</h2>
+        <div class="search">
+          <input id="q" type="search" inputmode="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ketik username kamu" aria-label="Cari username">
+          <button id="q-clear" type="button" aria-label="Hapus" hidden>×</button>
+        </div>
+        <div class="me" id="me" hidden></div>
+        <div class="miss" id="miss" hidden></div>
+        <p class="hint" id="hint">Username disimpan di HP ini, jadi lain kali langsung muncul.</p>
+      </section>
+
+      <section class="card c-tier" aria-label="Target tier">
+        <h2>Target tier</h2>
+        <div class="tiers" id="tiers"></div>
+      </section>
+
+      <section class="card c-rules" aria-label="Cara dapat poin">
+        <h2>Cara dapat poin</h2>
+        <ul class="rules">
+          <li><span>Per konten valid</span><b>10 poin</b></li>
+          <li><span>Saat momen boost<br><small>Twin Date 10–15 Des · Payday 25–31 Des</small></span><b>15 poin</b></li>
+          <li class="hd">Bonus views per konten</li>
+          <li><span>&gt; 1rb views</span><b>+2</b></li>
+          <li><span>&gt; 10rb views</span><b>+5</b></li>
+          <li><span>&gt; 50rb views</span><b>+10</b></li>
+          <li><span>&gt; 100rb views</span><b>+15</b></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">Poin dicatat setiap Sabtu · final 2–3 Januari · *Syarat &amp; Ketentuan Berlaku</p>
+  <div class="rule bot"><span>2026</span><span>HEYLOCAL</span></div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
