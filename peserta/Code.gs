@@ -4,7 +4,7 @@
  * "Tracking Video Open Plan", lalu Deploy > New deployment > Web app
  * (Execute as: Me, Who has access: Anyone).
  *
- * Halaman hanya menerima username, platform, dan total poin per video valid,
+ * Halaman hanya menerima username dan poin per video valid,
  * jadi isi sheet lainnya (link, form pendaftaran, dll.) tidak ikut terbuka.
  */
 const SHEET_NAME = 'Rekap Point';
@@ -23,9 +23,9 @@ function getData() {
   const last = sheet.getLastRow();
   if (last < FIRST_ROW) return { rows: [] };
   const values = sheet.getRange(FIRST_ROW, FIRST_COL, last - FIRST_ROW + 1, NUM_COLS).getValues();
-  // index: 1 Username, 2 Platform, 8 Status, 12 Total Poin
+  // index: 1 Username, 8 Status, 12 Total Poin
   const rows = values
     .filter(r => String(r[1]).trim() !== '' && String(r[8]).trim().toLowerCase() === 'valid')
-    .map(r => [String(r[1]).trim().toLowerCase(), String(r[2]).trim(), Number(r[12]) || 0]);
+    .map(r => [String(r[1]).trim().toLowerCase(), Number(r[12]) || 0]);
   return { rows: rows };
 }

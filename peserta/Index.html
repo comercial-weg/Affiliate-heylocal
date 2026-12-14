@@ -9,286 +9,120 @@
     color-scheme: light;
     --page: #f9f9f9; --surface: #ffffff; --surface-2: #f2f2f2;
     --ink: #191919; --ink-2: #666666; --line: #e7e7e7; --border: rgba(11,11,11,0.10);
-    --tiktok: #257de0; --shopee: #f47230; --track: #ececec; --tick: #c2c2c2;
-    --me: rgba(37,125,224,0.08);
+    --hl: rgba(37,125,224,0.10);
   }
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
       --page: #0b0b0b; --surface: #191919; --surface-2: #232323;
       --ink: #efefef; --ink-2: #9c9c9c; --line: #303030; --border: rgba(255,255,255,0.10);
-      --tiktok: #338ced; --shopee: #e76624; --track: #2c2c2c; --tick: #474747;
-      --me: rgba(51,140,237,0.14);
+      --hl: rgba(51,140,237,0.16);
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px 40px; }
-  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 20px; }
-  .clock { text-align: right; }
-  .clock .lbl { font-size: 11px; letter-spacing: .12em; color: var(--ink-2); text-transform: uppercase; }
-  .clock .t { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-  .colhead { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  .colhead h2 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
-  .colhead .meta { font-size: 12px; }
-  .lead { height: 4px; border-radius: 2px; background: var(--track); margin-top: 6px; overflow: hidden; }
-  .lead i { display: block; height: 100%; border-radius: 2px; }
-  .top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
-  .top .search { flex: 1; min-width: 220px; }
-  .tabs { display: none; }
-  @media (max-width: 760px) {
-    .cols { grid-template-columns: 1fr; }
-    .tabs { display: grid; width: 100%; margin: 0; }
-    .cols .list[data-col]:not(.on) { display: none; }
-    .clock { text-align: left; }
-  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 40px; }
   .eyebrow { letter-spacing: .3em; font-size: 11px; color: var(--ink-2); }
-  h1 { font-size: 24px; margin: 4px 0 2px; letter-spacing: -.01em; }
-  .sub { color: var(--ink-2); font-size: 13px; }
-  .upd { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
-  .upd .dot { width: 7px; height: 7px; border-radius: 50%; background: #0aac23; }
-  .upd.err .dot { background: #dc3c3d; }
-  .upd.sample .dot { background: var(--ink-2); }
-
-  .tabs { grid-template-columns: 1fr 1fr; background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 4px; margin: 18px 0 12px; }
-  .tabs button { border: 0; background: transparent; color: var(--ink-2); font: inherit; font-weight: 700; padding: 10px; border-radius: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .tabs button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0,0,0,.06); }
-  .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-
-  .search { width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 12px 14px; font: inherit; }
-
-  .me { margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: none; }
-  .me.show { display: block; }
-  .me .who { font-weight: 700; font-size: 16px; }
-  .me .ranks { display: flex; gap: 8px; margin: 10px 0; }
-  .me .rk { flex: 1; background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
-  .me .rk .l { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
-  .me .rk .v { font-size: 20px; font-weight: 700; }
-  .me .rk .v small { font-size: 12px; color: var(--ink-2); font-weight: 400; }
-  .me .tot { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .me .tot b { font-size: 20px; }
-  .bar { position: relative; height: 10px; border-radius: 5px; background: var(--track); }
-  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; display: flex; gap: 2px; }
-  .bar .fill i { display: block; height: 100%; }
-  .bar .fill i:first-child { border-radius: 5px 0 0 5px; } .bar .fill i:last-child { border-radius: 0 5px 5px 0; } .bar .fill i:only-child { border-radius: 5px; }
-  .bar .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--tick); }
-  .ticks { position: relative; height: 16px; font-size: 11px; color: var(--ink-2); margin-top: 3px; }
-  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-  .me .next { font-size: 13px; margin-top: 4px; }
-  .notfound { color: var(--ink-2); font-size: 13px; }
-
+  h1 { font-size: 24px; margin: 4px 0 2px; }
+  .upd { font-size: 12px; color: var(--ink-2); }
+  .search { width: 100%; margin: 16px 0 12px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 12px 14px; font: inherit; }
   .list { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-  .row { display: grid; grid-template-columns: 44px 1fr 68px; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); }
   .row:first-child { border-top: 0; }
-  .row.hl { background: var(--me); }
-  .pos { font-weight: 800; font-size: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+  .row.hl { background: var(--hl); }
+  .pos { font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
   .pos.medal { font-size: 22px; }
   .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { font-size: 12px; color: var(--ink-2); }
   .pts { text-align: right; }
-  .pts b { font-size: 17px; font-variant-numeric: tabular-nums; }
-  .pts .meta { white-space: nowrap; }
+  .pts b { font-size: 18px; font-variant-numeric: tabular-nums; }
   .tier { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); margin-left: 6px; vertical-align: 1px; }
   .tier.t1 { background: var(--ink); color: var(--surface); border-color: transparent; }
   .tier.t2 { background: var(--surface-2); }
   .empty { padding: 28px 16px; text-align: center; color: var(--ink-2); }
-  .more { display: block; width: 100%; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink-2); font: inherit; font-weight: 600; padding: 12px; cursor: pointer; }
-
-  .rules { margin-top: 16px; font-size: 13px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-  .rules b { color: var(--ink); }
-  .rules .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-  .rules .tiers div { background: var(--surface-2); border-radius: 10px; padding: 8px; text-align: center; }
-  .rules .tiers b { display: block; font-size: 15px; }
+  .note { margin-top: 14px; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+  .note b { color: var(--ink); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head">
-    <div>
-      <div class="eyebrow">H E Y L O C A L</div>
-      <h1>Peringkat Locallady Creator</h1>
-      <div class="sub">Open Plan · 6–31 Desember 2026</div>
-    </div>
-    <div class="clock">
-      <div class="lbl">Last updated</div>
-      <div class="t" id="clock">–</div>
-      <div class="upd" id="upd" style="margin-top:2px"><span class="dot"></span><span id="updText">Memuat…</span></div>
-    </div>
-  </div>
+  <div class="eyebrow">H E Y L O C A L</div>
+  <h1>Peringkat Locallady Creator</h1>
+  <div class="upd" id="upd">Memuat…</div>
 
-  <div class="top">
-    <input class="search" id="q" type="search" placeholder="Cari username kamu…" autocomplete="off" autocapitalize="off">
-    <div class="tabs" role="group" aria-label="Platform">
-      <button data-plat="Tiktok" aria-pressed="true"><span class="sw" style="background:var(--tiktok)"></span>TikTok</button>
-      <button data-plat="Shopee" aria-pressed="false"><span class="sw" style="background:var(--shopee)"></span>Shopee</button>
-    </div>
-  </div>
-  <div class="me" id="me"></div>
+  <input class="search" id="q" type="search" placeholder="Cari username kamu…" autocomplete="off" autocapitalize="off">
+  <div class="list" id="list"><div class="empty">Memuat…</div></div>
 
-  <div class="cols">
-    <div class="list on" data-col="Tiktok"></div>
-    <div class="list" data-col="Shopee"></div>
-  </div>
-
-  <div class="rules">
-    <b>Cara dapat poin</b><br>
-    10 poin per konten valid, 15 poin saat momen boost (10–15 &amp; 25–31 Des). Bonus views: +2 (&gt;1rb), +5 (&gt;10rb), +10 (&gt;50rb), +15 (&gt;100rb).
-    <div class="tiers">
-      <div>★<b>1.500</b>Tier 3</div>
-      <div>★★<b>2.000</b>Tier 2</div>
-      <div>★★★<b>3.000</b>Tier 1</div>
-    </div>
-    Tier dihitung dari <b>total poin TikTok + Shopee</b>. Tanpa kuota: semua yang mencapai poinnya dapat hadiah. Poin dicek ulang setiap Sabtu, dan hasil final diumumkan 2–3 Januari.
+  <div class="note">
+    Poin = gabungan semua konten valid kamu (TikTok + Shopee).
+    <b>Tier 3</b> ≥ 1.500 · <b>Tier 2</b> ≥ 2.000 · <b>Tier 1</b> ≥ 3.000 poin.
+    Hasil final diumumkan 2–3 Januari.
   </div>
 </div>
 
 <script>
-/* ===== Pengaturan ===== */
-// Kalau halaman ini dijalankan di luar Apps Script, isi dengan link CSV dari
-// File > Bagikan > Publikasikan ke web > tab "Rekap Point" > CSV. Kosongkan untuk memakai data contoh.
-const CSV_URL = "";
 const REFRESH_MIN = 5;
 const TIERS = [
-  { key: "t3", name: "Tier 3", stars: "★", min: 1500 },
-  { key: "t2", name: "Tier 2", stars: "★★", min: 2000 },
-  { key: "t1", name: "Tier 1", stars: "★★★", min: 3000 },
+  { key: "t3", name: "Tier 3", min: 1500 },
+  { key: "t2", name: "Tier 2", min: 2000 },
+  { key: "t1", name: "Tier 1", min: 3000 },
 ];
-const SCALE = 3300, TOP_N = 50;
-// Data contoh (Rekap Point 14 Des 2026): [username, platform, total poin]
-const SAMPLE = [["kulocundamani","Tiktok",10],["bubuncantiq","Shopee",15],["kulocundamani","Tiktok",15],["auliamuthiarachmi","Tiktok",15],["bubuncantiq","Shopee",15],["kulocundamani","Tiktok",15],["nikmatulkhasanah_","Tiktok",15],["auliamuthiarachmi","Shopee",15],["sitinurhalima_","Tiktok",15],["mengejarangkot02","Shopee",15],["bubuncantiq","Shopee",15],["kusty096","Tiktok",15],["mengejarangkot02","Shopee",15],["kulocundamani","Tiktok",15],["nabilamadhy","Tiktok",15],["bubuncantiq","Shopee",15],["kusty096","Tiktok",15],["futricafufu","Tiktok",15],["futricafufu","Tiktok",15],["futricafufu","Shopee",15],["kulocundamani","Tiktok",15],["futricafufu","Shopee",15],["reviewbyrins","Tiktok",15],["bubuncantiq","Shopee",15],["futricafufu","Tiktok",15],["futricafufu","Tiktok",15]];
+// Data contoh (Rekap Point 14 Des 2026), hanya dipakai kalau halaman dibuka di luar Apps Script
+const SAMPLE = [["kulocundamani",10],["bubuncantiq",15],["kulocundamani",15],["auliamuthiarachmi",15],["bubuncantiq",15],["kulocundamani",15],["nikmatulkhasanah_",15],["auliamuthiarachmi",15],["sitinurhalima_",15],["mengejarangkot02",15],["bubuncantiq",15],["kusty096",15],["mengejarangkot02",15],["kulocundamani",15],["nabilamadhy",15],["bubuncantiq",15],["kusty096",15],["futricafufu",15],["futricafufu",15],["futricafufu",15],["kulocundamani",15],["futricafufu",15],["reviewbyrins",15],["bubuncantiq",15],["futricafufu",15],["futricafufu",15]];
 
-/* ===== Util ===== */
 const fmt = n => Number(n).toLocaleString("id-ID");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const num = v => { if (typeof v === "number") return v; const n = parseFloat(String(v ?? "").replace(/\./g, "").replace(",", ".")); return isNaN(n) ? 0 : n; };
-const normPlat = p => /shopee/i.test(p) ? "Shopee" : "Tiktok";
 const tierOf = p => [...TIERS].reverse().find(t => p >= t.min) || null;
-const label = p => p === "Shopee" ? "Shopee" : "TikTok";
-const color = p => p === "Shopee" ? "var(--shopee)" : "var(--tiktok)";
+let ranking = [], q = "";
 
-function parseCSV(text) {
-  const rows = []; let row = [], cur = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
-    else if (c === '"') q = true; else if (c === ",") { row.push(cur); cur = ""; }
-    else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; } else if (c !== "\r") cur += c;
-  }
-  if (cur || row.length) { row.push(cur); rows.push(row); }
-  return rows;
-}
-
-/* ===== Ambil data ===== */
-// Hasil: [username, platform, totalPoin] untuk setiap video berstatus Valid
+// rows: [username, poin] per video valid
 function fetchData() {
   if (window.google && google.script && google.script.run) {
     return new Promise((ok, fail) => google.script.run.withSuccessHandler(ok).withFailureHandler(fail).getData())
       .then(d => ({ rows: d.rows, live: true }));
   }
-  if (CSV_URL) {
-    return fetch(CSV_URL, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => {
-      // Tab Rekap Point utuh: data rincian mulai baris 4, kolom I (index 8) s/d U (index 20)
-      const rows = parseCSV(t).slice(3).map(r => r.slice(8, 21))
-        .filter(r => r[1] && /^valid$/i.test(String(r[8]).trim()))
-        .map(r => [r[1].trim().toLowerCase(), normPlat(r[2]), num(r[12])]);
-      return { rows, live: true };
-    });
-  }
   return Promise.resolve({ rows: SAMPLE, live: false });
 }
 
-/* ===== State & render ===== */
-const st = { plat: "Tiktok", q: "", people: new Map(), showAll: {}, loaded: false };
-
 function build(rows) {
   const m = new Map();
-  for (const [u0, p0, t] of rows) {
-    const u = String(u0).trim().toLowerCase(), p = normPlat(p0);
-    let a = m.get(u); if (!a) m.set(u, a = { user: u, Tiktok: 0, Shopee: 0, nTiktok: 0, nShopee: 0 });
-    a[p] += num(t); a["n" + p]++;
+  for (const [u0, p] of rows) {
+    const u = String(u0).trim().toLowerCase();
+    const a = m.get(u) || { user: u, pts: 0, n: 0 };
+    a.pts += Number(p) || 0; a.n++; m.set(u, a);
   }
-  for (const a of m.values()) a.total = a.Tiktok + a.Shopee;
-  st.people = m;
-}
-
-function ranking(plat) {
-  const list = [...st.people.values()].filter(a => a["n" + plat] > 0)
-    .sort((a, b) => b[plat] - a[plat] || b["n" + plat] - a["n" + plat] || a.user.localeCompare(b.user));
-  list.forEach((a, i) => a["rank" + plat] = (i && list[i - 1][plat] === a[plat]) ? list[i - 1]["rank" + plat] : i + 1);
-  return list;
+  ranking = [...m.values()].sort((a, b) => b.pts - a.pts || b.n - a.n || a.user.localeCompare(b.user));
+  ranking.forEach((a, i) => a.rank = (i && ranking[i - 1].pts === a.pts) ? ranking[i - 1].rank : i + 1);
 }
 
 function render() {
-  const lists = { Tiktok: ranking("Tiktok"), Shopee: ranking("Shopee") };
-  const q = st.q.trim().replace(/^@/, "").toLowerCase();
-
-  // Kartu "posisi kamu"
-  const me = document.getElementById("me");
-  if (q.length >= 3) {
-    const hit = st.people.get(q) || [...st.people.values()].find(a => a.user.includes(q));
-    me.classList.add("show");
-    me.innerHTML = hit ? meCard(hit) : `<div class="notfound">Username "<b>${esc(q)}</b>" belum ada di peringkat. Pastikan konten sudah dikirim lewat formulir dan berstatus valid. Data diperbarui setiap kali tim selesai mengecek.</div>`;
-  } else { me.classList.remove("show"); me.innerHTML = ""; }
-
-  // Daftar peringkat, TikTok dan Shopee berdampingan
-  for (const plat of ["Tiktok", "Shopee"]) {
-    const el = document.querySelector(`[data-col="${plat}"]`);
-    el.classList.toggle("on", plat === st.plat);
-    const list = lists[plat], lead = list.length ? list[0][plat] : 0;
-    const head = `<div class="colhead"><h2><span class="sw" style="background:${color(plat)}"></span>${label(plat)}</h2><span class="meta">${list.length} kreator</span></div>`;
-    if (!list.length) { el.innerHTML = head + `<div class="empty">${st.loaded ? `Belum ada konten valid di ${label(plat)}.` : "Memuat…"}</div>`; continue; }
-    const shown = st.showAll[plat] ? list : list.slice(0, TOP_N);
-    el.innerHTML = head + shown.map(a => {
-      const r = a["rank" + plat], t = tierOf(a.total);
-      const pos = r <= 3 ? `<div class="pos medal">${["🥇", "🥈", "🥉"][r - 1]}</div>` : `<div class="pos">${r}</div>`;
-      return `<div class="row${q.length >= 3 && a.user.includes(q) ? " hl" : ""}">${pos}
-        <div style="min-width:0"><div class="name">@${esc(a.user)}${t ? `<span class="tier ${t.key}">${t.stars} ${t.name}</span>` : ""}</div>
-        <div class="meta">${a["n" + plat]} video valid</div>
-        <div class="lead"><i style="width:${lead ? a[plat] / lead * 100 : 0}%;background:${color(plat)}"></i></div></div>
-        <div class="pts"><b>${fmt(a[plat])}</b><div class="meta">poin</div></div></div>`;
-    }).join("") + (list.length > TOP_N && !st.showAll[plat] ? `<button class="more" data-more="${plat}">Lihat semua (${list.length} kreator)</button>` : "");
-    el.querySelector("[data-more]")?.addEventListener("click", () => { st.showAll[plat] = true; render(); });
-  }
-}
-
-function meCard(a) {
-  const t = tierOf(a.total), next = TIERS.find(x => a.total < x.min);
-  const rk = p => a["n" + p] ? `<div class="v">#${a["rank" + p]} <small>· ${fmt(a[p])} poin</small></div>` : `<div class="v"><small>belum ada konten</small></div>`;
-  const w = v => Math.min(100, v / SCALE * 100);
-  const segs = ["Tiktok", "Shopee"].filter(p => a[p] > 0).map(p => `<i style="flex:${a[p]} 1 0;background:${color(p)}"></i>`).join("");
-  return `<div class="who">@${esc(a.user)} ${t ? `<span class="tier ${t.key}">${t.stars} ${t.name}</span>` : ""}</div>
-    <div class="ranks">
-      <div class="rk"><div class="l"><span class="sw" style="background:var(--tiktok)"></span>Peringkat TikTok</div>${rk("Tiktok")}</div>
-      <div class="rk"><div class="l"><span class="sw" style="background:var(--shopee)"></span>Peringkat Shopee</div>${rk("Shopee")}</div>
-    </div>
-    <div class="tot"><span class="meta">Total poin (TikTok + Shopee)</span><b>${fmt(a.total)}</b></div>
-    <div class="bar"><div class="fill" style="width:${w(a.total)}%">${segs}</div>${TIERS.map(x => `<span class="tick" style="left:${w(x.min)}%"></span>`).join("")}</div>
-    <div class="ticks">${TIERS.map(x => `<span style="left:${w(x.min)}%">${x.name}</span>`).join("")}</div>
-    <div class="next">${next ? `Butuh <b>${fmt(next.min - a.total)} poin</b> lagi untuk ${next.name} (≈ ${Math.ceil((next.min - a.total) / 10)} konten reguler).` : "<b>Selamat! Kamu sudah di tier tertinggi.</b>"}</div>`;
+  const el = document.getElementById("list");
+  if (!ranking.length) { el.innerHTML = `<div class="empty">Belum ada konten valid.</div>`; return; }
+  const s = q.trim().replace(/^@/, "").toLowerCase();
+  el.innerHTML = ranking.map(a => {
+    const t = tierOf(a.pts), next = TIERS.find(x => a.pts < x.min);
+    const pos = a.rank <= 3 ? `<div class="pos medal">${["🥇", "🥈", "🥉"][a.rank - 1]}</div>` : `<div class="pos">${a.rank}</div>`;
+    return `<div class="row${s.length >= 3 && a.user.includes(s) ? " hl" : ""}" data-user="${esc(a.user)}">${pos}
+      <div style="min-width:0"><div class="name">@${esc(a.user)}${t ? `<span class="tier ${t.key}">${t.name}</span>` : ""}</div>
+      <div class="meta">${a.n} video${next ? ` · ${fmt(next.min - a.pts)} poin lagi ke ${next.name}` : ""}</div></div>
+      <div class="pts"><b>${fmt(a.pts)}</b><div class="meta">poin</div></div></div>`;
+  }).join("");
+  if (s.length >= 3) el.querySelector(".row.hl")?.scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 async function refresh() {
-  const upd = document.getElementById("upd"), txt = document.getElementById("updText");
+  const upd = document.getElementById("upd");
   try {
-    const d = await fetchData();
-    build(d.rows); st.loaded = true; upd.classList.remove("err"); upd.classList.toggle("sample", !d.live);
+    const d = await fetchData(); build(d.rows);
     const now = new Date();
-    document.getElementById("clock").textContent = d.live
-      ? now.toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric" }) + " · " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-      : "Contoh · 14 Des 2026";
-    txt.textContent = d.live ? `Live · refresh otomatis tiap ${REFRESH_MIN} menit` : "Data contoh · belum tersambung ke sheet";
-  } catch (e) {
-    upd.classList.add("err"); txt.textContent = "Gagal memuat data, mencoba lagi sebentar…";
-  }
+    upd.textContent = d.live
+      ? `Update terakhir ${now.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}, ${now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })} · otomatis tiap ${REFRESH_MIN} menit`
+      : "Data contoh 14 Des 2026";
+  } catch (e) { upd.textContent = "Gagal memuat data, mencoba lagi…"; }
   render();
 }
 
-document.querySelectorAll("[data-plat]").forEach(b => b.addEventListener("click", () => {
-  st.plat = b.dataset.plat;
-  document.querySelectorAll("[data-plat]").forEach(x => x.setAttribute("aria-pressed", x === b)); render();
-}));
-document.getElementById("q").addEventListener("input", e => { st.q = e.target.value; render(); });
+document.getElementById("q").addEventListener("input", e => { q = e.target.value; render(); });
 refresh();
 setInterval(refresh, REFRESH_MIN * 60 * 1000);
 </script>

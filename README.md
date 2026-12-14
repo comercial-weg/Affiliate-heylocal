@@ -12,8 +12,8 @@ Mock-up dashboard ranking affiliate untuk program Open Plan Heylocal (TikTok Sho
 
 ## Halaman peringkat untuk peserta (`peserta/`)
 
-Halaman simpel untuk dibagikan ke peserta: ranking TikTok dan Shopee (berdampingan di desktop, pakai tab di HP),
-pencarian "posisi kamu", dan update otomatis setiap 5 menit.
+Halaman simpel untuk dibagikan ke peserta: satu ranking per akun (poin TikTok + Shopee digabung),
+pencarian username, dan update otomatis setiap 5 menit.
 
 Pasang lewat Google Apps Script supaya sheet tetap privat dan data selalu live:
 
@@ -23,6 +23,6 @@ Pasang lewat Google Apps Script supaya sheet tetap privat dan data selalu live:
 4. Pilih **Deploy > New deployment > Web app**. Isi *Execute as*: **Me** dan *Who has access*: **Anyone**. Klik Deploy, lalu izinkan aksesnya.
 5. Bagikan link Web app (`https://script.google.com/macros/s/.../exec`) ke peserta.
 
-Yang dikirim ke halaman hanya username, platform, dan poin dari video berstatus Valid di tab Rekap Point.
+Yang dikirim ke halaman hanya username dan poin dari video berstatus Valid di tab Rekap Point.
 Link video, data pendaftaran, dan tab lain tidak ikut terbuka.
 Kalau `Index.html` dibuka langsung tanpa Apps Script, halaman menampilkan data contoh tanggal 14 Des.
