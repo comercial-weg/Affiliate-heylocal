@@ -85,6 +85,28 @@ test('gsheet: a broken key is reported at start', () => {
   assert.throws(() => createGoogleSheetSource({ spreadsheet: ID, json: JSON.stringify({ client_email: 'a', private_key: '-----BEGIN PRIVATE KEY-----\\n!!!\\n-----END PRIVATE KEY-----' }) }), /tidak valid/);
 });
 
+test('gsheet: the key survives the ways it gets mangled when pasted into a dashboard', () => {
+  const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const obj = { type: 'service_account', client_email: 'a@b.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
+  const good = JSON.stringify(obj, null, 2);
+  const variants = {
+    asIs: good,
+    object: obj, // Cloudflare variable of type JSON
+    singleQuoted: "'" + good + "'",
+    jsonString: JSON.stringify(good),
+    realNewlinesInKey: good.replace(/\\n/g, '\n'),
+    curlyQuotes: good.replace(/"/g, (m, i) => (i % 2 ? '\u201C' : '\u201D')),
+    base64: Buffer.from(good).toString('base64')
+  };
+  for (const [name, json] of Object.entries(variants)) {
+    assert.doesNotThrow(() => createGoogleSheetSource({ spreadsheet: ID, json }), name);
+  }
+  // cut short: the error describes the value's shape, never its content
+  assert.throws(() => createGoogleSheetSource({ spreadsheet: ID, json: good.slice(0, 300) }),
+    (e) => /bukan JSON yang valid \(300 karakter, diawali \{/.test(e.message) && !e.message.includes('PRIVATE'));
+  assert.throws(() => createGoogleSheetSource({ spreadsheet: ID, json: '{"installed":{"client_id":"x"}}' }), /bukan file OAuth client/);
+});
+
 test('sheet link: builds the CSV URL of the Rekap Point range', () => {
   assert.deepEqual(splitRange("'Rekap Point'!I3:U"), { tab: 'Rekap Point', cells: 'I3:U' });
   const u = sheetCsvUrl('https://docs.google.com/spreadsheets/d/' + ID + '/edit#gid=5', splitRange("'Rekap Point'!I3:U"));

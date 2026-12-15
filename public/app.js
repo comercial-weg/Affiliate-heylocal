@@ -179,7 +179,6 @@ function renderMe(top,me){
   $('q-clear').hidden=!q;
   box.textContent='';miss.textContent='';
   box.hidden=!me;miss.hidden=!q||!!me;
-  $('hint').hidden=!!q;
   if(!q) return;
   if(!me){
     var sug=top.filter(function(r){return r.u.indexOf(q)>=0;}).slice(0,5);

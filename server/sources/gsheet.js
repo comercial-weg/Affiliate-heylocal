@@ -69,9 +69,9 @@ function createGoogleSheetSource(cfg) {
 function serviceAccount(cfg) {
   let email = cfg.email, pem = cfg.privateKey;
   if (cfg.json) {
-    let j;
-    try { j = JSON.parse(cfg.json); } catch (e) { throw new Error('GOOGLE_SERVICE_ACCOUNT_JSON bukan JSON yang valid'); }
+    const j = parseKeyJson(cfg.json);
     email = j.client_email; pem = j.private_key;
+    if (!email || !pem) throw new Error('GOOGLE_SERVICE_ACCOUNT_JSON terbaca, tapi tidak berisi client_email dan private_key. Pastikan yang ditempel adalah file key JSON akun layanan (bukan file OAuth client)');
   }
   if (!email || !pem) throw new Error('Isi GOOGLE_SERVICE_ACCOUNT_JSON (atau GOOGLE_SERVICE_ACCOUNT_EMAIL + GOOGLE_PRIVATE_KEY)');
   // keys pasted into one-line env vars arrive with literal \n
@@ -85,6 +85,51 @@ function serviceAccount(cfg) {
     { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign'])
     .catch((e) => { imported = null; throw new Error('Kunci privat akun layanan tidak valid'); }));
   return { email, privateKey };
+}
+
+/* The key file pasted into a dashboard field often arrives slightly changed:
+   wrapped in quotes, as a JSON string of the JSON, with real line breaks inside
+   private_key, with curly quotes, or base64-encoded. Each of those is repaired
+   here; if nothing works the error says what the value looks like (never the
+   value itself). */
+function parseKeyJson(raw) {
+  // a Cloudflare variable of type "JSON" arrives already parsed, as an object
+  if (raw && typeof raw === 'object') return raw;
+  let v = String(raw).replace(/^\uFEFF/, '').trim();
+  const tries = [];
+  const push = (x) => { if (x && !tries.includes(x)) tries.push(x); };
+  push(v);
+  if (/^'[\s\S]*'$/.test(v)) push(v.slice(1, -1).trim());          // 'single-quoted'
+  push(escapeNewlinesInStrings(v));                                 // real newlines inside "private_key"
+  push(v.replace(/[\u201C\u201D]/g, '"'));                          // curly quotes from an editor
+  if (!/^[{"']/.test(v)) { try { push(atob(v.replace(/\s+/g, '')).trim()); } catch (e) { /* not base64 */ } }
+  for (let i = 0; i < tries.length; i++) {
+    let j;
+    try { j = JSON.parse(tries[i]); } catch (e) { continue; }
+    if (typeof j === 'string') { try { j = JSON.parse(escapeNewlinesInStrings(j.trim())); } catch (e) { continue; } }
+    if (j && typeof j === 'object') return j;
+  }
+  throw new Error('GOOGLE_SERVICE_ACCOUNT_JSON bukan JSON yang valid (' + describe(v) + '). ' +
+    'Buka file key .json dengan Notepad/TextEdit, salin seluruh isinya dari { sampai }, lalu tempel ulang sebagai Secret tanpa tambahan apa pun');
+}
+function escapeNewlinesInStrings(t) {
+  let out = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q && c === '\\') { out += c + (t[i + 1] || ''); i++; continue; }
+    if (c === '"') q = !q;
+    if (q && (c === '\n' || c === '\r')) { if (c === '\n') out += '\\n'; continue; }
+    out += c;
+  }
+  return out;
+}
+// shape only, safe to show: length, first/last character, whether the key fields are there
+function describe(v) {
+  const first = v.charAt(0), last = v.charAt(v.length - 1);
+  const shown = (c) => (/[{}"'\[\]]/.test(c) ? c : c ? 'huruf/angka' : 'kosong');
+  return v.length + ' karakter, diawali ' + shown(first) + ', diakhiri ' + shown(last) +
+    (/client_email/.test(v) ? ', ada client_email' : ', tidak ada client_email') +
+    (/private_key/.test(v) ? ', ada private_key' : ', tidak ada private_key');
 }
 
 function fromBase64(b64) {
