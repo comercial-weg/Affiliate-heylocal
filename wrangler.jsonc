@@ -1,0 +1,19 @@
+{
+  "name": "leaderboard-locallady-creator",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  // public/ is served as static files; only /api/state and /healthz run the Worker
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "none"
+  },
+  "vars": {
+    "SHEET_RANGE": "'Rekap Point'!I3:U",
+    "CACHE_SECONDS": "30",
+    "DATA_SOURCES": "gsheet,sheet"
+    // SPREADSHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON go in as secrets, never here
+  },
+  // keep variables added in the dashboard when deploying from the repo
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
