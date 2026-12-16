@@ -98,9 +98,6 @@ function render(s){
   if(s.sample) note('Data contoh, bukan ranking asli.');
   ticker();
   var tiers=tot.tiers||{};
-  $('s-creators').textContent=fmt(tot.creators!=null?tot.creators:top.length);
-  $('s-contents').textContent=fmt(tot.contents);
-  $('s-tier').textContent=fmt((tiers[1]||0)+(tiers[2]||0)+(tiers[3]||0));
 
   // podium: places shown 2 · 1 · 3
   var pod=$('podium');pod.textContent='';

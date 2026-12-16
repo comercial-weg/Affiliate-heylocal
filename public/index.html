@@ -87,11 +87,6 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
 .note{margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--gold-soft);font-size:12.5px;font-weight:600}
 .diag{margin-top:8px;font-size:11.5px;color:var(--muted);word-break:break-word}
 
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.stat{background:var(--paper);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
-.stat b{display:block;font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1.1}
-.stat span{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
 
 /* layout: phones get one column (search, ranking, tiers, rules);
    desktop gets the ranking on the left and a sticky side panel on the right */
@@ -104,7 +99,6 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
   .logo{width:168px}
   h1{font-size:54px}
   .sub{font-size:15px}
-  .stats{max-width:640px}
   .grid{grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:22px}
   .main{grid-column:1;grid-row:1}
   .aside{display:flex;flex-direction:column;gap:18px;grid-column:2;grid-row:1;position:sticky;top:18px}
@@ -228,11 +222,6 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
     <div class="banner" id="boost" role="marquee" aria-label="Info program" hidden><span class="ic" aria-hidden="true">⚡</span><div class="marq"><div class="marq-t" id="boost-t"></div></div></div>
     <div class="note" id="note" hidden></div>
     <div class="diag" id="diag" hidden></div>
-    <div class="stats">
-      <div class="stat"><b id="s-creators">0</b><span>kreator</span></div>
-      <div class="stat"><b id="s-contents">0</b><span>konten valid</span></div>
-      <div class="stat"><b id="s-tier">0</b><span>sudah capai tier</span></div>
-    </div>
   </header>
 
   <div class="grid">
