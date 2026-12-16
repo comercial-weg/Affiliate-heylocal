@@ -8,7 +8,11 @@ var API='api/state';
 var LS_STATE='locallady-leaderboard-state-v1', LS_ME='locallady-leaderboard-me';
 var PAGE=50;           /* rows shown before "Tampilkan semua" */
 var MAX=3000;          /* progress bars run to the highest tier */
-var TIERS=[{n:3,min:1500},{n:2,min:2000},{n:1,min:3000}];
+var TIERS=[
+  {n:3,min:1500,hadiah:'Edge Scarf'},
+  {n:2,min:2000,hadiah:'Voucher Rp 250.000 + Softure Travel Prayer Set'},
+  {n:1,min:3000,hadiah:'Voucher Rp 500.000 + Lea Slouchy Totebag'}
+];
 /* Momen boost (15 poin per konten), dates in WIB */
 var BOOST=[{from:'2026-12-10',to:'2026-12-15',name:'Twin Date',label:'10–15 Des'},{from:'2026-12-25',to:'2026-12-31',name:'Payday',label:'25–31 Des'}];
 
@@ -114,13 +118,17 @@ function render(s){
   more.textContent='Tampilkan semua ('+fmt(top.length)+' kreator)';
   $('empty').hidden=top.length>0;
 
-  // tier levels (no prizes yet)
+  // tier levels and prizes
   var tb=$('tiers');tb.textContent='';
   TIERS.slice().reverse().forEach(function(t){
     var d=el('div','tl t'+t.n);
     d.appendChild(el('span','n','Tier '+t.n));
     d.appendChild(el('span','min','≥ '+fmt(t.min)+' poin'));
     d.appendChild(el('span','cnt',fmt(tiers[t.n]||0)+' kreator'));
+    var pz=el('span','prize');
+    pz.appendChild(el('span','gift','🎁'));
+    pz.appendChild(document.createTextNode(t.hadiah));
+    d.appendChild(pz);
     tb.appendChild(d);
   });
 
