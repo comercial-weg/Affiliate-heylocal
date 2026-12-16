@@ -51,7 +51,8 @@ body{
 .rule.bot{border-top:2px solid var(--brown);padding-top:8px;margin-top:14px}
 
 /* header */
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px}
+/* logo centred on phones, left-aligned on desktop */
+.head{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px}
 .logo{display:block;width:132px;height:auto}
 .kicker{margin:16px 0 4px;font-weight:800;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--brown-2)}
 h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.02;margin:0;letter-spacing:-.01em}
@@ -96,6 +97,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
 @media (min-width:960px){
   body{font-size:15.5px}
   .page{padding:22px 32px 36px}
+  .head{justify-content:flex-start}
   .logo{width:168px}
   h1{font-size:54px}
   .sub{font-size:15px}
