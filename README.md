@@ -10,8 +10,7 @@ backend kecil (Cloudflare Worker; Vercel Function dan server Node juga bisa) mem
   - Waktu update terakhir dan banner momen boost (otomatis tampil 10–15 dan 25–31 Des).
   - Ringkasan: jumlah kreator, konten valid, dan kreator yang sudah mencapai tier.
   - **Cek posisi kamu**: peringkat, poin, progress ke tier berikutnya, "butuh X poin lagi (≈ N konten)", dan selisih dengan peringkat di atasnya. Username disimpan di HP peserta.
-  - Podium Top 3, daftar ranking lengkap, batas poin Tier 1/2/3, dan cara mendapat poin.
-  - Hadiah tier **belum ditampilkan**.
+  - Podium Top 3, daftar ranking lengkap, batas poin dan hadiah Tier 1/2/3, dan cara mendapat poin.
 - **Privasi:** browser hanya menerima username, jumlah konten, dan poin. Link video, nomor HP, dan tab pendaftaran tidak pernah dikirim.
 
 ```

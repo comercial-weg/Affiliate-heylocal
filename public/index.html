@@ -13,7 +13,7 @@
    Data comes from /api/state (tab Rekap Point, merged per username on the server,
    TikTok + Shopee summed into one account). Palette and type follow the
    "Brief Locallady Creator by Heylocal" deck: cream page, dark brown ink,
-   gold / silver / bronze tiers, serif display. Prizes are not shown yet. */
+   gold / silver / bronze tiers, serif display. */
 :root{
   --cream:#F5EEDC;
   --cream-2:#EDE3CB;
@@ -87,11 +87,6 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
 .note{margin-top:12px;padding:9px 12px;border-radius:12px;background:var(--gold-soft);font-size:12.5px;font-weight:600}
 .diag{margin-top:8px;font-size:11.5px;color:var(--muted);word-break:break-word}
 
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-.stat{background:var(--paper);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow)}
-.stat b{display:block;font-family:var(--font-display);font-weight:800;font-size:24px;line-height:1.1}
-.stat span{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
 
 /* layout: phones get one column (search, ranking, tiers, rules);
    desktop gets the ranking on the left and a sticky side panel on the right */
@@ -104,7 +99,6 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
   .logo{width:168px}
   h1{font-size:54px}
   .sub{font-size:15px}
-  .stats{max-width:640px}
   .grid{grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:22px}
   .main{grid-column:1;grid-row:1}
   .aside{display:flex;flex-direction:column;gap:18px;grid-column:2;grid-row:1;position:sticky;top:18px}
@@ -186,14 +180,16 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
 .empty h3{font-family:var(--font-display);font-weight:800;font-size:26px;margin:0}
 .empty p{margin:8px 0 0;color:var(--muted);font-weight:500;font-size:13.5px}
 
-/* tier levels (prizes are not shown yet) */
+/* tier levels with their prizes */
 .tiers{display:flex;flex-direction:column;gap:8px}
-.tl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--cream);border-left:5px solid var(--c)}
+.tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px;border-radius:12px;background:var(--cream);border-left:5px solid var(--c)}
 .tl.t1{--c:var(--gold)}.tl.t2{--c:var(--silver)}.tl.t3{--c:var(--bronze)}
 .tl .n{font-family:var(--font-display);font-weight:800;font-size:19px;color:var(--c);min-width:62px}
 .tl.t1 .n{color:#9C7A10}
 .tl .min{font-weight:800;font-size:14px}
 .tl .cnt{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tl .prize{flex-basis:100%;display:flex;gap:7px;align-items:baseline;font-size:13px;font-weight:600;line-height:1.35}
+.tl .gift{flex:none;font-size:13px}
 
 /* how to earn points */
 .rules{margin:0;padding:0;list-style:none;font-size:13.5px}
@@ -228,11 +224,6 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
     <div class="banner" id="boost" role="marquee" aria-label="Info program" hidden><span class="ic" aria-hidden="true">⚡</span><div class="marq"><div class="marq-t" id="boost-t"></div></div></div>
     <div class="note" id="note" hidden></div>
     <div class="diag" id="diag" hidden></div>
-    <div class="stats">
-      <div class="stat"><b id="s-creators">0</b><span>kreator</span></div>
-      <div class="stat"><b id="s-contents">0</b><span>konten valid</span></div>
-      <div class="stat"><b id="s-tier">0</b><span>sudah capai tier</span></div>
-    </div>
   </header>
 
   <div class="grid">
@@ -258,8 +249,8 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
         <div class="miss" id="miss" hidden></div>
       </section>
 
-      <section class="card c-tier" aria-label="Target tier">
-        <h2>Target tier</h2>
+      <section class="card c-tier" aria-label="Tier dan hadiah">
+        <h2>Tier &amp; hadiah</h2>
         <div class="tiers" id="tiers"></div>
       </section>
 
