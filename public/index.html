@@ -57,6 +57,9 @@ body{
 .kicker{margin:16px 0 4px;font-weight:800;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--brown-2)}
 h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.02;margin:0;letter-spacing:-.01em}
 .sub{margin:8px 0 0;font-size:14px;font-weight:500;color:var(--muted)}
+/* title block centred on phones (the kicker's letter-spacing trails after the last letter, so it is evened out), left on desktop */
+.kicker,h1,.sub{text-align:center}
+.kicker{padding-left:.26em}
 
 /* boost banner + notes */
 .banner{display:flex;align-items:center;gap:10px;margin-top:16px;padding:11px 0 11px 14px;border-radius:14px;overflow:hidden;
@@ -98,6 +101,8 @@ h1{font-family:var(--font-display);font-weight:800;font-size:38px;line-height:1.
   body{font-size:15.5px}
   .page{padding:22px 32px 36px}
   .head{justify-content:flex-start}
+  .kicker,h1,.sub{text-align:left}
+  .kicker{padding-left:0}
   .logo{width:168px}
   h1{font-size:54px}
   .sub{font-size:15px}
