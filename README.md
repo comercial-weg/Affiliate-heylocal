@@ -7,7 +7,7 @@ backend kecil (Cloudflare Worker; Vercel Function dan server Node juga bisa) mem
 - **Satu akun = satu ranking.** Poin TikTok + Shopee dijumlah per username. Huruf besar/kecil dan `@` diabaikan, jadi `@Futricafufu` = `futricafufu`.
 - **Sumber poin:** tab **Rekap Point**, rincian per konten (kolom I:U). Hanya baris berstatus `Valid` yang dihitung, dan poinnya diambil dari kolom *Total Poin*.
 - **Isi halaman:**
-  - Waktu update terakhir dan banner momen boost (otomatis tampil 10–15 dan 25–31 Des).
+  - Banner momen boost (otomatis tampil 10–15 dan 21–30 Des).
   - Ringkasan: jumlah kreator, konten valid, dan kreator yang sudah mencapai tier.
   - **Cek posisi kamu**: peringkat, poin, progress ke tier berikutnya, "butuh X poin lagi (≈ N konten)", dan selisih dengan peringkat di atasnya. Username disimpan di HP peserta.
   - Podium Top 3, daftar ranking lengkap, batas poin dan hadiah Tier 1/2/3, dan cara mendapat poin.

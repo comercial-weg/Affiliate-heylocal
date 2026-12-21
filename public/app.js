@@ -6,7 +6,7 @@
    /api/state. Add #cek to the URL for diagnostics, #contoh for example data. */
 var API='api/state';
 var LS_STATE='locallady-leaderboard-state-v1', LS_ME='locallady-leaderboard-me';
-var PAGE=50;           /* rows shown before "Tampilkan semua" */
+var TOPN=10;           /* the board shows the top 10 only; search still finds everyone */
 var MAX=3000;          /* progress bars run to the highest tier */
 var TIERS=[
   {n:3,min:1500,hadiah:'Edge Scarf'},
@@ -14,7 +14,13 @@ var TIERS=[
   {n:1,min:3000,hadiah:'Voucher Rp 500.000 + Lea Slouchy Totebag'}
 ];
 /* Momen boost (15 poin per konten), dates in WIB */
-var BOOST=[{from:'2026-12-10',to:'2026-12-15',name:'Twin Date',label:'10–15 Des'},{from:'2026-12-25',to:'2026-12-31',name:'Payday',label:'25–31 Des'}];
+var BOOST=[
+  {from:'2026-12-10',to:'2026-12-15',name:'Twin Date',label:'10–15 Des',pts:15,
+   now:['Momen boost Twin Date (10–15 Des): ','15 poin per konten','. Upload sekarang!']},
+  {from:'2026-12-21',to:'2026-12-30',name:'Payday',label:'21–30 Des',pts:30,
+   now:['Bonus poin sebesar ','30 poin',' untuk periode 21–30 Des'],
+   next:['Momen boost berikutnya: ','bonus poin sebesar 30 poin',' untuk periode 21–30 Des']}
+];
 
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
@@ -47,7 +53,7 @@ function sampleState(){
 }
 
 /* ---------- render ---------- */
-var current=null,live=null,showAll=false;
+var current=null,live=null;
 function demo(){return location.hash==='#contoh';}
 function show(){render(demo()?sampleState():(live||{top:[]}));}
 
@@ -108,14 +114,9 @@ function render(s){
   [1,0,2].forEach(function(i){pod.appendChild(podEl(top[i],i+1,top[i]&&top[i].u===mine));});
   pod.hidden=!top.length;
 
-  // list from 4th place
+  // list: 4th to 10th place
   var list=$('list');list.textContent='';
-  var rest=top.slice(3),n=showAll?rest.length:Math.min(PAGE,rest.length);
-  if(me&&me.i>=3&&me.i-3>=n){showAll=true;n=rest.length;}
-  for(var i=0;i<n;i++) list.appendChild(rowEl(rest[i],rest[i].u===mine));
-  var more=$('more');
-  more.hidden=rest.length<=n;
-  more.textContent='Tampilkan semua ('+fmt(top.length)+' kreator)';
+  top.slice(3,TOPN).forEach(function(r){list.appendChild(rowEl(r,r.u===mine));});
   $('empty').hidden=top.length>0;
 
   // tier levels and prizes
@@ -142,8 +143,8 @@ function tickerItems(){
   var k=dayFmt.format(new Date()),bn=boostNow(),next=BOOST.filter(function(b){return k<b.from;})[0];
   if(!bn&&!next) return [];
   var it=[];
-  if(bn) it.push(['Momen boost '+bn.name+' ('+bn.label+'): ','15 poin per konten','. Upload sekarang!']);
-  else it.push(['Momen boost berikutnya: '+next.name+' '+next.label+', ','15 poin per konten','. Siapkan kontenmu!']);
+  if(bn) it.push(bn.now);
+  else it.push(next.next||['Momen boost berikutnya: '+next.name+' '+next.label+', ',next.pts+' poin per konten','. Siapkan kontenmu!']);
   it.push(['Bonus views sampai ','+15 poin',' per konten (lebih dari 100rb views)']);
   it.push(['Kumpulkan ','1.500 poin',' untuk masuk Tier 3']);
   return it;
@@ -215,19 +216,21 @@ function renderMe(top,me){
   box.appendChild(bar(r.v,true));
   var nx=nextTier(r.v),msg=el('div','msg');
   if(nx){
-    var need=nx.min-r.v,per=boostNow()?15:10;
+    var need=nx.min-r.v,bn=boostNow(),per=bn?bn.pts:10;
     msg.appendChild(document.createTextNode('Butuh '));
     msg.appendChild(el('b',null,fmt(need)+' poin lagi'));
-    msg.appendChild(document.createTextNode(' ke Tier '+nx.n+' (≈ '+fmt(Math.ceil(need/per))+' konten'+(per===15?' selama momen boost':'')+').'));
+    msg.appendChild(document.createTextNode(' ke Tier '+nx.n+' (≈ '+fmt(Math.ceil(need/per))+' konten'+(bn?' selama momen boost':'')+').'));
   }else msg.textContent='Kamu sudah di tier tertinggi. Pertahankan posisimu!';
   box.appendChild(msg);
   if(me.i>0){
     var above=top[me.i-1],gap=above.v-r.v;
     if(gap>0) box.appendChild(el('div','msg',fmt(gap)+' poin lagi untuk menyalip @'+above.u+' (#'+above.r+').'));
   }
-  var see=el('button','see','Lihat di ranking');see.type='button';
-  see.addEventListener('click',function(){var n=$('u-'+r.u);if(n) n.scrollIntoView({behavior:'smooth',block:'center'});});
-  box.appendChild(see);
+  if(me.i<TOPN){
+    var see=el('button','see','Lihat di ranking');see.type='button';
+    see.addEventListener('click',function(){var n=$('u-'+r.u);if(n) n.scrollIntoView({behavior:'smooth',block:'center'});});
+    box.appendChild(see);
+  }
 }
 function setQuery(v){$('q').value=v;if(current) render(current);}
 var qT=0;
@@ -238,7 +241,6 @@ $('q').addEventListener('input',function(){
   },150);
 });
 $('q-clear').addEventListener('click',function(){$('q').value='';try{localStorage.removeItem(LS_ME);}catch(e){}if(current)render(current);$('q').focus();});
-$('more').addEventListener('click',function(){showAll=true;if(current)render(current);});
 
 /* ---------- storage: last good state, per browser ---------- */
 function loadLocal(){try{var r=localStorage.getItem(LS_STATE);return r?JSON.parse(r):null;}catch(e){return null;}}
@@ -285,7 +287,7 @@ document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible') return;
   fetch(API,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j)onSnapshot(j);}).catch(function(){});
 });
-window.addEventListener('hashchange',function(){showAll=false;note('');show();if(location.hash!=='#cek')$('diag').hidden=true;});
+window.addEventListener('hashchange',function(){note('');show();if(location.hash!=='#cek')$('diag').hidden=true;});
 
 try{var saved=localStorage.getItem(LS_ME);if(saved) $('q').value='@'+saved;}catch(e){}
 live=loadLocal();
