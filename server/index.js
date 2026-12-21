@@ -23,7 +23,10 @@ const STATIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
-  '/logo.png': ['logo.png', 'image/png']
+  '/logo.png': ['logo.png', 'image/png'],
+  '/favicon.ico': ['favicon.ico', 'image/x-icon'],
+  '/favicon.png': ['favicon.png', 'image/png'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png']
 };
 
 function send(res, code, type, body, extra) {
@@ -47,7 +50,7 @@ const server = http.createServer((req, res) => {
   if (!file) return send(res, 404, 'text/plain', 'Not found');
   fs.readFile(path.join(PUBLIC, file[0]), (err, buf) => {
     if (err) return send(res, 500, 'text/plain', 'Gagal membaca file');
-    send(res, 200, file[1], req.method === 'HEAD' ? undefined : buf, { 'Cache-Control': file[0] === 'logo.png' ? 'public, max-age=86400' : 'no-cache' });
+    send(res, 200, file[1], req.method === 'HEAD' ? undefined : buf, { 'Cache-Control': /\.(png|ico)$/.test(file[0]) ? 'public, max-age=86400' : 'no-cache' });
   });
 });
 
