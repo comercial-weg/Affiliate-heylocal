@@ -8,9 +8,9 @@ backend kecil (Cloudflare Worker; Vercel Function dan server Node juga bisa) mem
 - **Sumber poin:** tab **Rekap Point**, rincian per konten (kolom I:U). Hanya baris berstatus `Valid` yang dihitung, dan poinnya diambil dari kolom *Total Poin*.
 - **Isi halaman:**
   - Banner momen boost (otomatis tampil 10–15 dan 21–30 Des).
-  - Ringkasan: jumlah kreator, konten valid, dan kreator yang sudah mencapai tier.
   - **Cek posisi kamu**: peringkat, poin, progress ke tier berikutnya, "butuh X poin lagi (≈ N konten)", dan selisih dengan peringkat di atasnya. Username disimpan di HP peserta.
-  - Podium Top 3, daftar ranking lengkap, batas poin dan hadiah Tier 1/2/3, dan cara mendapat poin.
+  - Podium Top 3, daftar peringkat 4–10 (Top 10), batas poin dan hadiah Tier 1/2/3, dan cara mendapat poin.
+- **`/scarf` — Leaderboard Scarf Bloom Week (25–31 Des):** ranking berdasarkan jumlah video valid, dari tab **Rekap Scarf Bloom Week** (blok ringkasan kolom A:H: Username, Jumlah Video, …, Total Poin). Stage 1 = 10 video valid (scarf plain), Stage 2 = 20 video valid (tambahan scarf printed). Akun tanpa video valid tidak ditampilkan. Datanya lewat `/api/scarf`, dengan akun layanan yang sama; range bisa diganti dengan variabel `SCARF_RANGE` (default `'Rekap Scarf Bloom Week'!A1:H`).
 - **Privasi:** browser hanya menerima username, jumlah konten, dan poin. Link video, nomor HP, dan tab pendaftaran tidak pernah dikirim.
 
 ```
@@ -88,7 +88,7 @@ Untuk mencoba versi Cloudflare di komputer sendiri, isi variabel yang sama di `.
 
 ## Cek dan uji
 
-- `…/#contoh`: tampilan dengan data contoh, ditandai "Data contoh".
+- `…/#contoh` dan `…/scarf#contoh`: tampilan dengan data contoh, ditandai "Data contoh".
 - `…/#cek`: diagnostik sumber data (jumlah baris valid, tidak valid, dilewati, error).
 - `/healthz`: status sumber data dalam JSON (200 kalau sheet terbaca, 503 kalau tidak).
 - `npm test`: tes parsing Rekap Point, penggabungan per akun, ranking dan tier, akun layanan dengan server Google tiruan (termasuk verifikasi tanda tangan JWT), dan fungsi Vercel.

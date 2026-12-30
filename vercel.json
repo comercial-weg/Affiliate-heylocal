@@ -4,14 +4,36 @@
   "installCommand": "npm ci",
   "buildCommand": "npm test",
   "outputDirectory": "public",
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "functions": {
-    "api/state.js": { "maxDuration": 30 }
+    "api/state.js": {
+      "maxDuration": 30
+    },
+    "api/scarf.js": {
+      "maxDuration": 30
+    }
   },
   "rewrites": [
-    { "source": "/healthz", "destination": "/api/state?health=1" }
+    {
+      "source": "/healthz",
+      "destination": "/api/state?health=1"
+    },
+    {
+      "source": "/scarf",
+      "destination": "/scarf.html"
+    }
   ],
   "headers": [
-    { "source": "/logo.png", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+    {
+      "source": "/logo.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
   ]
 }
