@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createCollector } = require('./collector');
 const { loadConfig, createSources } = require('./config');
+const { createScarf } = require('./scarf');
 
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch (e) { /* no .env: use the real environment */ }
 
@@ -16,6 +17,7 @@ if (!sources.length) {
 }
 
 const collector = createCollector(sources, { pollMs: config.pollMs });
+const scarf = createScarf(sources, { range: process.env.SCARF_RANGE, cacheSeconds: Math.round(config.pollMs / 1000) });
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 // fixed whitelist: nothing outside these files can be requested
@@ -23,6 +25,8 @@ const STATIC = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+  '/scarf': ['scarf.html', 'text/html; charset=utf-8'],
+  '/scarf.html': ['scarf.html', 'text/html; charset=utf-8'],
   '/logo.png': ['logo.png', 'image/png'],
   '/favicon.ico': ['favicon.ico', 'image/x-icon'],
   '/favicon.png': ['favicon.png', 'image/png'],
@@ -40,6 +44,10 @@ const server = http.createServer((req, res) => {
 
   if (url.pathname === '/api/state') {
     return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(collector.snapshot()), { 'Cache-Control': 'no-store' });
+  }
+  if (url.pathname === '/api/scarf') {
+    scarf.handle().then((out) => send(res, out.status, 'application/json; charset=utf-8', JSON.stringify(out.body), { 'Cache-Control': 'no-store' }));
+    return;
   }
   if (url.pathname === '/healthz') {
     const snap = collector.snapshot();

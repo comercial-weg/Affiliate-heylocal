@@ -2,7 +2,7 @@
   "name": "leaderboard-locallady-creator",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-12-01",
-  // public/ is served as static files; only /api/state and /healthz run the Worker
+  // public/ is served as static files (/scarf serves scarf.html); only /api/* and /healthz run the Worker
   "assets": {
     "directory": "./public",
     "not_found_handling": "none"

@@ -46,20 +46,24 @@ function createGoogleSheetSource(cfg) {
     return getting;
   }
 
+  // raw rows of any range of the same spreadsheet (the Rekap Point detail, or the scarf recap)
+  async function values(r) {
+    const q = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', majorDimension: 'ROWS' });
+    const url = urls.sheets + '/' + encodeURIComponent(id) + '/values/' + encodeURIComponent(r) + '?' + q;
+    const res = await fetch(url, { headers: { Authorization: 'Bearer ' + await accessToken() }, signal: AbortSignal.timeout(20000) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = body.error && body.error.message ? body.error.message : 'HTTP ' + res.status;
+      if (res.status === 403 || res.status === 404) throw new Error('Sheet tidak bisa dibaca (' + msg + '). Share Sheet ke ' + key.email + ' sebagai Viewer');
+      throw new Error('HTTP ' + res.status + ': ' + msg);
+    }
+    return body.values || [];
+  }
+
   return {
     name: 'gsheet',
-    async fetch() {
-      const q = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', majorDimension: 'ROWS' });
-      const url = urls.sheets + '/' + encodeURIComponent(id) + '/values/' + encodeURIComponent(range) + '?' + q;
-      const res = await fetch(url, { headers: { Authorization: 'Bearer ' + await accessToken() }, signal: AbortSignal.timeout(20000) });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = body.error && body.error.message ? body.error.message : 'HTTP ' + res.status;
-        if (res.status === 403 || res.status === 404) throw new Error('Sheet tidak bisa dibaca (' + msg + '). Share Sheet ke ' + key.email + ' sebagai Viewer');
-        throw new Error('HTTP ' + res.status + ': ' + msg);
-      }
-      return rowsToRecords(body.values || []);
-    },
+    values,
+    async fetch() { return rowsToRecords(await values(range)); },
     close: async () => {}
   };
 }

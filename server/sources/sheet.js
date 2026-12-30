@@ -37,17 +37,24 @@ function splitRange(range) {
 
 function createSheetSource(cfg) {
   const url = sheetCsvUrl(cfg.url, Object.assign({ gid: cfg.gid }, splitRange(cfg.range)));
+  async function read(u) {
+    const res = await fetch(u, { cache: 'no-store', redirect: 'follow', signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' dari Google Sheet');
+    const txt = await res.text();
+    // a private sheet answers with Google's HTML sign-in page instead of CSV
+    if (/^\s*<(!doctype|html)/i.test(txt)) throw new Error('Sheet tidak publik. Pakai akun layanan (SPREADSHEET_ID) atau Publish to web tab Rekap Point');
+    return parseCSV(txt);
+  }
   return {
     name: 'sheet',
     url,
-    async fetch() {
-      const res = await fetch(url, { cache: 'no-store', redirect: 'follow', signal: AbortSignal.timeout(15000) });
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' dari Google Sheet');
-      const txt = await res.text();
-      // a private sheet answers with Google's HTML sign-in page instead of CSV
-      if (/^\s*<(!doctype|html)/i.test(txt)) throw new Error('Sheet tidak publik. Pakai akun layanan (SPREADSHEET_ID) atau Publish to web tab Rekap Point');
-      return rowsToRecords(parseCSV(txt));
+    // another tab of the same sheet; a "Publish to web" CSV link only holds its own tab
+    async values(range) {
+      const parts = splitRange(range);
+      if (!parts.tab) throw new Error('Range tidak dikenali: ' + range);
+      return read(sheetCsvUrl(cfg.url, parts));
     },
+    async fetch() { return rowsToRecords(await read(url)); },
     close: async () => {}
   };
 }

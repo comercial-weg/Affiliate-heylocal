@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="theme-color" content="#f6eed8" />
+<title>Leaderboard Scarf Bloom Week — Locallady Creators by Heylocal</title>
+<meta name="description" content="Progres kreator Locallady menuju hadiah Scarf Bloom Week: 10 video valid dapat scarf plain, 20 video valid dapat tambahan scarf printed. Periode 25–31 Des 2026." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f6eed8;
+    --surface:#fffdf6;
+    --surface-alt:#f3e9cf;
+    --text:#2b1a0e;
+    --dim:#7a6a52;
+    --border:#e3d3ac;
+    --accent:#8a5a2b;
+    --gold:#b98a1d;
+    --gold-bright:#d9a92c;
+    --gold-soft:#f7ecd2;
+    --brown-deep:#241407;
+    --brown-ink:#7c4a12;
+    --line:#efe3c2;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1100px 520px at 85% -120px, rgba(217,169,44,.22), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, rgba(185,138,29,.14), transparent 55%),
+      var(--bg);
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .display{font-family:"Playfair Display",Georgia,serif}
+  main{max-width:72rem;margin:0 auto;padding:1.5rem 1rem 2.5rem}
+  @media(min-width:640px){main{padding:1.5rem 1.5rem 2.5rem}}
+
+  /* ---------- header ---------- */
+  .topbar,.footbar{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:11px;font-weight:800;letter-spacing:.35em;
+  }
+  .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;margin:1.25rem 0 0}
+  .brand .locallady{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;font-size:2.25rem;line-height:1;color:var(--brown-ink)}
+  @media(min-width:640px){.brand .locallady{font-size:3rem}}
+  .brand .creators{background:var(--brown-deep);color:#f3e9cf;border-radius:2px;padding:.15rem .4rem;font-size:10px;font-weight:800;letter-spacing:.25em}
+  .eyebrow{margin:1rem 0 0;font-size:12px;font-weight:800;letter-spacing:.28em;color:var(--brown-ink)}
+  h1{margin:.5rem 0 0;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:2.25rem;line-height:1.15}
+  @media(min-width:640px){h1{font-size:3.75rem}}
+  .lede{margin:.75rem 0 0;max-width:42rem;font-size:1rem;line-height:1.65;color:#5c4a33}
+  .meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:1rem}
+  .cutoff-pill{
+    display:inline-flex;align-items:center;min-height:36px;
+    border:1px solid var(--gold);background:var(--gold-soft);color:var(--brown-ink);
+    border-radius:999px;padding:.25rem .75rem;font-size:12px;font-weight:800;
+  }
+  .stamp{font-size:12px;font-weight:600;color:var(--dim)}
+
+  /* ---------- marquee ---------- */
+  .marquee{
+    margin-top:1.5rem;overflow:hidden;border-radius:1rem;background:var(--brown-deep);
+    padding:.875rem 0;box-shadow:0 16px 34px rgba(36,20,7,.28);
+  }
+  .marquee-track{display:flex;width:max-content;animation:marquee-scroll 36s linear infinite;will-change:transform}
+  @keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media(prefers-reduced-motion:reduce){.marquee-track{animation:none}}
+  .marquee-row{display:flex;flex-shrink:0;align-items:center}
+  .marquee-item{display:flex;align-items:center;white-space:nowrap;font-size:14px;font-weight:600;color:#f3e9cf}
+  .marquee-item .txt{padding:0 1.25rem}
+  .marquee-item strong{color:var(--gold-bright)}
+  .spark{flex-shrink:0;color:var(--gold-bright)}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;align-items:start;gap:1.25rem;margin-top:1.5rem}
+  @media(min-width:1024px){.grid{grid-template-columns:1.9fr 1fr}}
+  .side{display:grid;gap:1.25rem}
+  .card{background:var(--surface);border-radius:1.5rem;padding:1.25rem;box-shadow:0 18px 40px rgba(43,26,14,.10)}
+  @media(min-width:640px){.card{padding:1.5rem}}
+  .card.ranking{padding:1.25rem}
+  @media(min-width:640px){.card.ranking{padding:1.75rem}}
+  .section-title{
+    display:flex;align-items:center;gap:.5rem;margin:0;
+    font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--brown-ink);
+  }
+  .section-title::before{content:"";width:.5rem;height:.5rem;border-radius:2px;background:var(--gold-bright);flex-shrink:0}
+  .ranking-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem}
+  .ranking-head p{margin:0;font-size:12px;font-weight:600;color:var(--dim)}
+
+  /* ---------- badges & progress ---------- */
+  .badge{
+    display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;
+    padding:.125rem .5rem;font-size:10px;font-weight:800;letter-spacing:.08em;white-space:nowrap;
+  }
+  .badge svg{width:12px;height:12px}
+  .badge.stage2{background:var(--gold);color:#2b1a0e}
+  .badge.stage1{border:1px solid var(--accent);background:var(--gold-soft);color:var(--brown-ink)}
+  .badge.none{border:1px solid var(--border);color:var(--dim);font-weight:700}
+  .progress{position:relative;height:6px;border-radius:999px;background:#e9dcbc}
+  .progress .fill{height:100%;border-radius:999px;background:linear-gradient(to right,#8a5a2b,var(--gold-bright))}
+  .progress .tick{position:absolute;top:50%;width:1px;height:10px;transform:translate(-50%,-50%);background:#b39b5e}
+  .progress .tick.end{right:0;left:auto;transform:translate(0,-50%)}
+  .progress-labels{position:relative;height:12px;margin-top:4px;font-size:10px;font-weight:600;color:var(--dim)}
+  .progress-labels span{position:absolute}
+  .progress-labels .l{left:0}
+  .progress-labels .m{left:50%;transform:translateX(-50%)}
+  .progress-labels .r{right:0}
+
+  /* ---------- podium ---------- */
+  .podium{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:.5rem;margin-top:1.25rem}
+  @media(min-width:640px){.podium{gap:1rem}}
+  .podium-card{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    background:var(--surface-alt);border-radius:1rem;border-top:4px solid var(--border);
+    padding:1rem .5rem;margin-top:1.5rem;min-width:0;
+  }
+  @media(min-width:640px){.podium-card{padding:1rem;margin-top:2.5rem}}
+  .podium-card.first{
+    margin-top:0;border-top-color:var(--gold-bright);
+    padding-top:1rem;padding-bottom:1.25rem;
+    box-shadow:0 14px 30px rgba(185,138,29,.25);
+  }
+  @media(min-width:640px){.podium-card.first{padding-top:1.25rem}}
+  .podium-card.second{border-top-color:#9aa0a6}
+  .podium-card.third{border-top-color:#a9713f}
+  .crown{width:24px;height:24px;color:var(--gold);margin-bottom:4px}
+  .medal{
+    display:flex;align-items:center;justify-content:center;border-radius:999px;
+    font-family:"Playfair Display",Georgia,serif;font-weight:700;width:36px;height:36px;font-size:16px;
+  }
+  .first .medal{width:44px;height:44px;font-size:20px}
+  .medal.m1{background:var(--gold-bright);color:#2b1a0e}
+  .medal.m2{background:#9aa0a6;color:#fff}
+  .medal.m3{background:#a9713f;color:#fff}
+  .podium-name{margin:.5rem 0 0;width:100%;font-size:11px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  @media(min-width:640px){.podium-name{font-size:16px}}
+  .podium-videos{margin:.25rem 0 0;font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1}
+  .podium-videos .num{font-size:2.25rem}
+  .first .podium-videos .num{font-size:3rem}
+  @media(min-width:640px){
+    .podium-videos .num{font-size:3rem}
+    .first .podium-videos .num{font-size:3.75rem}
+  }
+  .podium-videos .unit{font-family:"Plus Jakarta Sans",sans-serif;font-size:12px;font-weight:600;color:var(--dim)}
+  .podium-points{margin:.25rem 0 0;font-size:12px;font-weight:600;color:var(--dim)}
+  .podium-badge{margin-top:.5rem}
+  .podium-progress{margin-top:.75rem;width:100%}
+
+  /* ---------- rank rows ---------- */
+  .rank-list{list-style:none;margin:1rem 0 0;padding:0}
+  .rank-row{
+    display:flex;align-items:center;gap:.75rem;
+    border-bottom:1px solid var(--line);padding:1rem .5rem;
+  }
+  @media(min-width:640px){.rank-row{gap:1rem}}
+  .rank-row:last-child{border-bottom:0}
+  .rank-row.highlighted{background:var(--gold-soft);border-radius:.75rem;outline:2px solid var(--gold-bright)}
+  .rank-num{width:28px;flex-shrink:0;text-align:center;font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:700;color:var(--brown-ink)}
+  .rank-main{min-width:0;flex:1}
+  .rank-name-line{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+  .rank-name{margin:0;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+  @media(min-width:640px){.rank-name{font-size:16px}}
+  .rank-note{margin:.125rem 0 0;font-size:12px;color:var(--dim)}
+  .rank-progress{margin-top:.5rem}
+  .rank-side{flex-shrink:0;text-align:right}
+  .rank-videos{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1;font-weight:700}
+  .rank-unit{margin:.125rem 0 0;font-size:11px;font-weight:600;color:var(--dim)}
+  .rank-points{margin:.25rem 0 0;font-size:12px;font-weight:700;color:var(--brown-ink)}
+
+  /* ---------- cek posisi ---------- */
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .search-wrap{position:relative;margin-top:1rem}
+  .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--dim);pointer-events:none}
+  .search-wrap input{
+    width:100%;min-height:48px;border-radius:1rem;border:1px solid transparent;
+    background:var(--surface-alt);padding:0 1rem 0 2.75rem;
+    font:inherit;font-size:16px;font-weight:600;color:var(--text);outline:none;
+  }
+  .search-wrap input::placeholder{font-weight:500;color:var(--dim)}
+  .search-wrap input:focus{border-color:var(--gold);background:#fff}
+  .cek-hint{margin:.75rem 0 0;font-size:14px;line-height:1.6;color:var(--dim)}
+  .cek-result{margin-top:1rem;background:var(--surface-alt);border-radius:1rem;padding:1rem}
+  .cek-result .line{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+  .rank-chip{background:var(--brown-deep);color:#f3e9cf;border-radius:999px;padding:.125rem .625rem;font-size:12px;font-weight:800}
+  .cek-name{margin:0;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+  .cek-nums{display:flex;align-items:flex-end;gap:1.25rem;margin-top:.75rem}
+  .cek-nums p{margin:0}
+  .cek-videos{font-family:"Playfair Display",Georgia,serif;font-size:36px;line-height:1;font-weight:700}
+  .cek-unit{font-size:12px;font-weight:600;color:var(--dim)}
+  .cek-points{padding-bottom:2px;font-size:14px;font-weight:700;color:var(--brown-ink)}
+  .cek-progress{margin-top:.75rem}
+  .cek-msg{margin:.5rem 0 0;font-size:14px;line-height:1.6;font-weight:600}
+  .suggest{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:4px}
+  .suggest button{
+    display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:.5rem;
+    border:0;background:transparent;border-radius:.75rem;padding:0 .75rem;cursor:pointer;
+    font:inherit;font-size:14px;font-weight:700;color:var(--text);text-align:left;
+  }
+  .suggest button:hover,.suggest button:focus-visible{background:var(--surface-alt)}
+  .suggest .s-videos{font-size:12px;font-weight:600;color:var(--dim);white-space:nowrap}
+  .cek-empty{margin:.75rem 0 0;font-size:14px;line-height:1.6;color:var(--dim)}
+  .cek-empty strong{color:var(--text)}
+
+  /* ---------- stage & cara hitung ---------- */
+  .stage-list{display:grid;gap:.75rem;margin-top:1rem}
+  .stage-card{background:var(--surface-alt);border-radius:1rem;padding:1rem;border-left:4px solid var(--gold-bright)}
+  .stage-card.s2{border-left-color:var(--accent)}
+  .stage-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+  .stage-top .name{margin:0;font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:700;color:var(--brown-ink)}
+  .stage-top .req{margin:0;font-size:14px;font-weight:800}
+  .stage-top .count{margin:0;font-size:12px;font-weight:600;color:var(--dim)}
+  .stage-reward{display:flex;align-items:center;gap:.375rem;margin:.375rem 0 0;font-size:14px;font-weight:600}
+  .stage-reward svg{width:16px;height:16px;flex-shrink:0;color:var(--gold)}
+  .card-note{margin:.75rem 0 0;font-size:12px;line-height:1.6;color:var(--dim)}
+  .hitung{margin:.75rem 0 0}
+  .hitung .row{
+    display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;
+    border-bottom:1px solid var(--line);padding:.625rem 0;
+  }
+  .hitung .row:last-child{border-bottom:0}
+  .hitung dt{font-size:14px}
+  .hitung dd{margin:0;flex-shrink:0;font-size:14px;font-weight:800;text-align:right}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:2.5rem}
+  .sk{margin:0;text-align:center;font-size:12px;color:var(--dim)}
+  .footbar{margin-top:1rem;border-top:2px solid var(--brown-deep);padding-top:.75rem}
+  .state-msg{margin:1.25rem 0 0;padding:1rem;border-radius:1rem;background:var(--surface-alt);font-size:14px;line-height:1.6;color:var(--dim);text-align:center}
+  .sample-bar{margin-top:1rem;padding:.5rem .75rem;border-radius:.75rem;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:700;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="topbar"><span>2026</span><span>HEYLOCAL</span></div>
+    <p class="brand"><span class="locallady">Locallady</span><span class="creators">CREATORS</span></p>
+    <p class="eyebrow">SCARF BLOOM WEEK · 25–31 DES</p>
+    <h1>Leaderboard Scarf Bloom Week</h1>
+    <p class="lede">Progres kreator menuju hadiah scarf: 10 video valid dapat scarf plain, 20 video valid dapat tambahan scarf printed. Cek posisimu dan kejar stage berikutnya sebelum cut-off!</p>
+    <div class="meta">
+      <span class="cutoff-pill" id="cutoff-pill">Cut-off 31 Des 23.59 WIB</span>
+      <span class="stamp" id="stamp"></span>
+    </div>
+  </header>
+
+  <p class="sample-bar" id="sample-bar" hidden>Data contoh, bukan ranking asli.</p>
+
+  <div class="marquee" aria-label="Aturan Scarf Bloom Week">
+    <div class="marquee-track" id="marquee-track"></div>
+  </div>
+
+  <div class="grid">
+    <section class="card ranking" aria-label="Live ranking">
+      <div class="ranking-head">
+        <h2 class="section-title">Live Ranking</h2>
+        <p id="summary"></p>
+      </div>
+      <div class="podium" id="podium"></div>
+      <ul class="rank-list" id="rank-list"></ul>
+      <p class="state-msg" id="state-msg">Memuat ranking…</p>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-label="Cek posisi kamu">
+        <h2 class="section-title">Cek Posisi Kamu</h2>
+        <label class="sr-only" for="cek-username">Username kamu, tanpa tanda @</label>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="cek-username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ketik username kamu (tanpa @)" />
+        </div>
+        <div id="cek-output" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-label="Stage dan hadiah">
+        <h2 class="section-title">Stage &amp; Hadiah</h2>
+        <div class="stage-list">
+          <div class="stage-card">
+            <div class="stage-top">
+              <p class="name">Stage 1</p>
+              <p class="req">≥ 10 video valid</p>
+              <p class="count" id="count-s1"></p>
+            </div>
+            <p class="stage-reward">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+              1 scarf plain
+            </p>
+          </div>
+          <div class="stage-card s2">
+            <div class="stage-top">
+              <p class="name">Stage 2</p>
+              <p class="req">≥ 20 video valid</p>
+              <p class="count" id="count-s2"></p>
+            </div>
+            <p class="stage-reward">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+              Tambahan 1 scarf printed (total 2 scarf)
+            </p>
+          </div>
+        </div>
+        <p class="card-note">Tanpa kuota — semua kreator yang menyentuh stage-nya dapat hadiah, maksimal 2 scarf per kreator.</p>
+      </section>
+
+      <section class="card" aria-label="Cara hitung">
+        <h2 class="section-title">Cara Hitung</h2>
+        <dl class="hitung">
+          <div class="row"><dt>Stage 1 — scarf plain</dt><dd>10 video valid</dd></div>
+          <div class="row"><dt>Stage 2 — +scarf printed</dt><dd>20 video valid</dd></div>
+          <div class="row"><dt>Minimal posting</dt><dd>3 video/hari</dd></div>
+          <div class="row"><dt>Poin per konten valid (boost)</dt><dd>40 poin</dd></div>
+          <div class="row"><dt>Bonus views</dt><dd>poin tambahan</dd></div>
+          <div class="row"><dt>Duplikat / tidak valid</dt><dd>tidak dihitung</dd></div>
+        </dl>
+        <p class="card-note">Hadiah scarf dihitung dari jumlah video valid periode 25–31 Des 2026, bukan dari poin. Poin Open Plan tetap berjalan seperti biasa. Cut-off penghitungan 31 Des 23.59 WIB.</p>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p class="sk">*Syarat &amp; Ketentuan Berlaku</p>
+    <div class="footbar"><span>2026</span><span>HEYLOCAL</span></div>
+  </footer>
+</main>
+
+<script>
+// Data live dari tab "Rekap Scarf Bloom Week" lewat /api/scarf (dibaca ulang tiap 60 detik).
+// Urutan = peringkat (video valid terbanyak, lalu poin).
+// Data contoh untuk #contoh: snapshot 30 Des 2026, 13.06 WIB.
+var SAMPLE = [
+  { username: "mengejarangkot02",    videos: 45, points: 1800 },
+  { username: "jimmykatrian7",       videos: 44, points: 1760 },
+  { username: "putrirauzat",         videos: 21, points: 840 },
+  { username: "auliamuthiarachmi123",videos: 20, points: 800 },
+  { username: "nikmatulkhasanah_",   videos: 13, points: 520 },
+  { username: "kusty096",            videos: 12, points: 480 },
+  { username: "ry.by.rayya",         videos: 12, points: 480 },
+  { username: "auliamuthiarachmi",   videos: 3,  points: 120 },
+  { username: "ra.shn",              videos: 2,  points: 80 },
+  { username: "bubuncantiq",         videos: 1,  points: 40 },
+  { username: "kulocundamani",       videos: 1,  points: 40 }
+];
+var CREATORS = [];
+function setCreators(list) {
+  CREATORS = list.map(function (c, i) {
+    return { username: c.username, videos: c.videos, points: c.points, rank: i + 1,
+      stage: c.videos >= 20 ? 2 : (c.videos >= 10 ? 1 : 0) };
+  });
+}
+
+var fmt = function (n) { return n.toLocaleString("id-ID"); };
+var esc = function (s) {
+  return s.replace(/[&<>"']/g, function (ch) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+  });
+};
+
+var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+function badge(stage) {
+  if (stage === 2) return '<span class="badge stage2">' + CHECK_SVG + 'STAGE 2</span>';
+  if (stage === 1) return '<span class="badge stage1">' + CHECK_SVG + 'STAGE 1</span>';
+  return '<span class="badge none">BELUM STAGE</span>';
+}
+
+function progress(c, labels) {
+  var pct = Math.min(c.videos, 20) * 5;
+  var html = '<div class="progress" role="progressbar" aria-label="Progres @' + esc(c.username) +
+    ': ' + c.videos + ' dari 20 video valid" aria-valuemin="0" aria-valuemax="20" aria-valuenow="' +
+    Math.min(c.videos, 20) + '">' +
+    '<div class="fill" style="width:' + pct + '%"></div>' +
+    '<span class="tick" style="left:50%" aria-hidden="true"></span>' +
+    '<span class="tick end" aria-hidden="true"></span></div>';
+  if (labels) {
+    html += '<div class="progress-labels" aria-hidden="true">' +
+      '<span class="l">0</span><span class="m">10 · Stage 1</span><span class="r">20 · Stage 2</span></div>';
+  }
+  return html;
+}
+
+function stageMessage(c) {
+  if (c.videos >= 20) return "Kamu sudah dapat dua scarf: plain + printed. Tinggal tunggu pengumumannya!";
+  if (c.videos >= 10) return "Stage 1 tercapai — scarf plain aman. Kurang " + (20 - c.videos) +
+    " video lagi menuju Stage 2 (tambahan scarf printed).";
+  return "Kurang " + (10 - c.videos) + " video lagi menuju Stage 1 (1 scarf plain). Minimal 3 video per hari ya!";
+}
+
+/* ---------- marquee ---------- */
+(function () {
+  var items = [
+    '<strong>10 video valid</strong> = 1 scarf plain',
+    '<strong>20 video valid</strong> = tambahan scarf printed',
+    'Minimal <strong>3 video per hari</strong>',
+    'Cut-off <strong>31 Des 23.59 WIB</strong>'
+  ];
+  var spark = '<svg class="spark" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>';
+  function row(hidden) {
+    return '<div class="marquee-row"' + (hidden ? ' aria-hidden="true"' : '') + '>' +
+      items.map(function (t) {
+        return '<span class="marquee-item"><span class="txt">' + t + '</span>' + spark + '</span>';
+      }).join("") + '</div>';
+  }
+  document.getElementById("marquee-track").innerHTML = row(false) + row(true);
+})();
+
+/* ---------- podium (rank 2 · rank 1 · rank 3) ---------- */
+function renderPodium() {
+  var order = [CREATORS[1], CREATORS[0], CREATORS[2]].filter(Boolean);
+  var cls = { 1: "first", 2: "second", 3: "third" };
+  var crown = '<svg class="crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Peringkat pertama"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg>';
+  document.getElementById("podium").innerHTML = order.map(function (c) {
+    return '<div class="podium-card ' + cls[c.rank] + '">' +
+      (c.rank === 1 ? crown : "") +
+      '<span class="medal m' + c.rank + '">' + c.rank + '</span>' +
+      '<p class="podium-name">@' + esc(c.username) + '</p>' +
+      '<p class="podium-videos"><span class="num">' + fmt(c.videos) + '</span> <span class="unit">video valid</span></p>' +
+      '<p class="podium-points">' + fmt(c.points) + ' poin</p>' +
+      '<div class="podium-badge">' + badge(c.stage) + '</div>' +
+      '<div class="podium-progress">' + progress(c, false) + '</div>' +
+      '</div>';
+  }).join("");
+}
+
+/* ---------- rank 4 dst ---------- */
+function renderList() {
+  document.getElementById("rank-list").innerHTML = CREATORS.slice(3).map(function (c) {
+    var note = c.stage === 2 ? "Sudah dapat scarf plain + printed"
+      : c.stage === 1 ? "Kurang " + (20 - c.videos) + " video lagi ke Stage 2"
+      : "Kurang " + (10 - c.videos) + " video lagi ke Stage 1";
+    return '<li class="rank-row" data-username="' + esc(c.username) + '">' +
+      '<span class="rank-num">' + c.rank + '</span>' +
+      '<div class="rank-main">' +
+        '<div class="rank-name-line"><p class="rank-name">@' + esc(c.username) + '</p>' + badge(c.stage) + '</div>' +
+        '<p class="rank-note">' + note + '</p>' +
+        '<div class="rank-progress">' + progress(c, true) + '</div>' +
+      '</div>' +
+      '<div class="rank-side">' +
+        '<p class="rank-videos">' + fmt(c.videos) + '</p>' +
+        '<p class="rank-unit">video valid</p>' +
+        '<p class="rank-points">' + fmt(c.points) + ' poin</p>' +
+      '</div></li>';
+  }).join("");
+}
+
+function renderSummary() {
+  var videos = CREATORS.reduce(function (n, c) { return n + c.videos; }, 0);
+  var s1 = CREATORS.filter(function (c) { return c.stage >= 1; }).length;
+  var s2 = CREATORS.filter(function (c) { return c.stage >= 2; }).length;
+  document.getElementById("summary").textContent = fmt(CREATORS.length) + " kreator · " + fmt(videos) + " video valid";
+  document.getElementById("count-s1").textContent = fmt(s1) + " kreator";
+  document.getElementById("count-s2").textContent = fmt(s2) + " kreator";
+}
+
+var renderCek = function () {};
+function renderAll() {
+  renderPodium();
+  renderList();
+  renderSummary();
+  var msg = document.getElementById("state-msg");
+  msg.hidden = CREATORS.length > 0;
+  if (!CREATORS.length) msg.textContent = "Belum ada video valid untuk periode 25–31 Des.";
+  renderCek();
+}
+
+/* ---------- cek posisi ---------- */
+(function () {
+  var input = document.getElementById("cek-username");
+  var out = document.getElementById("cek-output");
+  var HINT = '<p class="cek-hint">Ketik username sesuai yang kamu isi di form, nanti posisi dan progres scarf kamu langsung muncul di sini.</p>';
+  out.innerHTML = HINT;
+
+  function highlight(username) {
+    var rows = document.querySelectorAll(".rank-row");
+    rows.forEach(function (row) {
+      row.classList.toggle("highlighted", row.getAttribute("data-username") === username);
+    });
+  }
+
+  function render() {
+    var q = input.value.trim().replace(/^@+/, "").toLowerCase();
+    if (!q) { out.innerHTML = HINT; highlight(null); return; }
+
+    var exact = null;
+    CREATORS.forEach(function (c) { if (c.username.toLowerCase() === q) exact = c; });
+
+    if (exact) {
+      highlight(exact.username);
+      out.innerHTML =
+        '<div class="cek-result">' +
+          '<div class="line"><span class="rank-chip">#' + exact.rank + '</span>' +
+          '<p class="cek-name">@' + esc(exact.username) + '</p>' + badge(exact.stage) + '</div>' +
+          '<div class="cek-nums">' +
+            '<p><span class="cek-videos">' + fmt(exact.videos) + '</span> <span class="cek-unit">video valid</span></p>' +
+            '<p class="cek-points">' + fmt(exact.points) + ' poin</p>' +
+          '</div>' +
+          '<div class="cek-progress">' + progress(exact, true) + '</div>' +
+          '<p class="cek-msg">' + stageMessage(exact) + '</p>' +
+        '</div>';
+      return;
+    }
+
+    highlight(null);
+    var partial = q.length >= 2
+      ? CREATORS.filter(function (c) { return c.username.toLowerCase().indexOf(q) !== -1; }).slice(0, 5)
+      : [];
+    if (partial.length) {
+      out.innerHTML = '<ul class="suggest">' + partial.map(function (c) {
+        return '<li><button type="button" data-pick="' + esc(c.username) + '">' +
+          '<span>#' + c.rank + ' @' + esc(c.username) + '</span>' +
+          '<span class="s-videos">' + fmt(c.videos) + ' video valid</span></button></li>';
+      }).join("") + '</ul>';
+      out.querySelectorAll("[data-pick]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          input.value = btn.getAttribute("data-pick");
+          render();
+          input.focus();
+        });
+      });
+      return;
+    }
+
+    if (q.length >= 2) {
+      out.innerHTML = '<p class="cek-empty" role="status">Username <strong>@' + esc(q) +
+        '</strong> belum ditemukan. Pastikan ejaannya sama seperti di form pengisian — yang terhitung hanya video valid periode 25–31 Des.</p>';
+    } else {
+      out.innerHTML = HINT;
+    }
+  }
+
+  input.addEventListener("input", render);
+  renderCek = render;
+})();
+
+/* ---------- data live ---------- */
+(function () {
+  var POLL = 60000;
+  var stamp = document.getElementById("stamp");
+  var timeFmt = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  function stampOf(iso) { return "Data per " + timeFmt.format(new Date(iso)) + " WIB"; }
+  var loaded = false;
+  function fail(text) {
+    if (loaded) return; // keep showing the last ranking
+    var msg = document.getElementById("state-msg");
+    msg.hidden = false;
+    msg.textContent = text;
+  }
+  function load() {
+    fetch("/api/scarf", { cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (body) {
+        var st = body && body.state;
+        if (!st || !st.top) return fail("Ranking belum bisa dimuat. Coba refresh sebentar lagi.");
+        loaded = true;
+        setCreators(st.top.map(function (e) { return { username: e.u, videos: e.v, points: e.p }; }));
+        renderAll();
+        stamp.textContent = stampOf(st.updatedAt);
+      })
+      .catch(function () { fail("Ranking belum bisa dimuat. Periksa koneksi internet kamu."); });
+  }
+  if (location.hash === "#contoh") {
+    document.getElementById("sample-bar").hidden = false;
+    setCreators(SAMPLE);
+    renderAll();
+    stamp.textContent = "Data per 30 Des 2026, 13.06 WIB";
+    return;
+  }
+  load();
+  setInterval(function () { if (!document.hidden) load(); }, POLL);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+})();
+
+/* ---------- hitung mundur cut-off ---------- */
+(function () {
+  var pill = document.getElementById("cutoff-pill");
+  var CUTOFF = Date.parse("2026-12-31T23:59:59+07:00");
+  function tick() {
+    var remaining = CUTOFF - Date.now();
+    if (remaining <= 0) { pill.textContent = "Periode selesai — hasil final"; return; }
+    var mins = Math.floor(remaining / 60000);
+    var days = Math.floor(mins / 1440);
+    var hours = Math.floor((mins % 1440) / 60);
+    var minutes = mins % 60;
+    pill.textContent = days > 0
+      ? "Sisa " + days + " hari " + hours + " jam menuju cut-off"
+      : hours > 0
+        ? "Sisa " + hours + " jam " + minutes + " menit menuju cut-off"
+        : "Sisa " + minutes + " menit menuju cut-off";
+  }
+  tick();
+  setInterval(tick, 60000);
+})();
+</script>
+</body>
+</html>
