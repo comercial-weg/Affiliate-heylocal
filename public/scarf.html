@@ -94,7 +94,6 @@
   }
   .section-title::before{content:"";width:.5rem;height:.5rem;border-radius:2px;background:var(--gold-bright);flex-shrink:0}
   .ranking-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem}
-  .ranking-head p{margin:0;font-size:12px;font-weight:600;color:var(--dim)}
 
   /* ---------- badges & progress ---------- */
   .badge{
@@ -261,7 +260,6 @@
     <section class="card ranking" aria-label="Live ranking">
       <div class="ranking-head">
         <h2 class="section-title">Live Ranking</h2>
-        <p id="summary"></p>
       </div>
       <div class="podium" id="podium"></div>
       <ul class="rank-list" id="rank-list"></ul>
@@ -449,10 +447,8 @@ function renderList() {
 }
 
 function renderSummary() {
-  var videos = CREATORS.reduce(function (n, c) { return n + c.videos; }, 0);
   var s1 = CREATORS.filter(function (c) { return c.stage >= 1; }).length;
   var s2 = CREATORS.filter(function (c) { return c.stage >= 2; }).length;
-  document.getElementById("summary").textContent = fmt(CREATORS.length) + " kreator · " + fmt(videos) + " video valid";
   document.getElementById("count-s1").textContent = fmt(s1) + " kreator";
   document.getElementById("count-s2").textContent = fmt(s2) + " kreator";
 }
